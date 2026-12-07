@@ -1,10 +1,28 @@
 /*
  * Suzhou University of Science and Technology (USTS)
- * ACM/XCPC Rating System - Custom Stylesheet
- * Codeforces-style visual tier hierarchy & interactive components
+ * ACM/XCPC Rating System — Editorial Swiss Precision Stylesheet
+ * Warm alabaster paper canvas, carbon ink typography, hairline rules,
+ * and authentic Codeforces 7-tier chromatic hierarchy.
  */
 
 :root {
+  /* Surface & ink palette */
+  --bg-canvas: #f6f6f3;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f0ec;
+  --bg-hover: #f8f8f5;
+  --border-hairline: #e4e3dc;
+  --border-strong: #cfcec4;
+  --ink-primary: #14151a;
+  --ink-secondary: #4c505c;
+  --ink-muted: #808594;
+
+  /* Emblem triad accents (from ustsacm.png) */
+  --accent-gold: #e5a910;
+  --accent-cobalt: #1b6ed6;
+  --accent-crimson: #cc353a;
+
+  /* Official 7-Tier Codeforces chromatic system */
   --tier-newbie: #808080;
   --tier-pupil: #008000;
   --tier-specialist: #03A89E;
@@ -12,6 +30,11 @@
   --tier-candidate-master: #AA00AA;
   --tier-master: #FF8C00;
   --tier-grandmaster: #FF0000;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* Prevent Vue uncompiled template flicker */
@@ -19,186 +42,435 @@
   display: none !important;
 }
 
-/* Base typography and body styling */
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(rgba(20, 21, 26, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Smooth modal transitions */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.font-display {
+  font-family: var(--font-display);
 }
 
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-  transform: scale(0.96) translateY(8px);
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Custom scrollbars for tables and history views */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 4px;
+/* Top emblem tri-color hairline rule */
+.emblem-top-bar {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #f3cf65 0%,
+    #f3cf65 24%,
+    #2b8de0 24%,
+    #2b8de0 72%,
+    #cc3d42 72%,
+    #cc3d42 100%
+  );
 }
 
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+/* Frosted editorial masthead */
+.masthead {
+  background: rgba(246, 246, 243, 0.86);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+/* Architectural paper card */
+.paper-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px rgba(20, 21, 26, 0.03);
 }
 
-/* Codeforces-styled ranking badges */
+.paper-card-interactive {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px rgba(20, 21, 26, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.paper-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 12px 28px -12px rgba(20, 21, 26, 0.12), 0 2px 6px -2px rgba(20, 21, 26, 0.05);
+}
+
+/* Podium spotlight cards */
+.podium-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.podium-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.podium-card-1::before {
+  background: linear-gradient(90deg, #eab308, #facc15);
+}
+
+.podium-card-2::before {
+  background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+}
+
+.podium-card-3::before {
+  background: linear-gradient(90deg, #d97706, #fb923c);
+}
+
+.podium-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 32px -14px rgba(20, 21, 26, 0.14);
+}
+
+.podium-watermark {
+  position: absolute;
+  right: 14px;
+  top: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 4.25rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: rgba(20, 21, 26, 0.045);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Segmented control container */
+.segmented-track {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.segmented-btn {
+  border-radius: 7px;
+  color: var(--ink-secondary);
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.segmented-btn:hover {
+  color: var(--ink-primary);
+}
+
+.segmented-btn-active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 3px rgba(20, 21, 26, 0.08), 0 0 0 1px rgba(20, 21, 26, 0.04);
+}
+
+/* Tier Spectrum Bar */
+.spectrum-segment {
+  transition: opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+}
+
+.spectrum-segment:hover {
+  filter: brightness(1.06);
+  transform: scaleY(1.25);
+}
+
+/* Codeforces-styled ranking badges — crisp micro-pills */
 .tier-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.625rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
+  gap: 0.35rem;
+  padding: 0.16rem 0.58rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
   border-width: 1px;
+  border-style: solid;
   white-space: nowrap;
+  line-height: 1.3;
 }
 
-/* Tier Specific Badges */
 .badge-newbie {
-  background-color: #f3f4f6;
-  color: #4b5563;
-  border-color: #d1d5db;
+  background-color: #f4f4f5;
+  color: #52525b;
+  border-color: #e4e4e7;
 }
 
 .badge-pupil {
-  background-color: #dcfce7;
-  color: #15803d;
-  border-color: #86efac;
+  background-color: #ecfdf3;
+  color: #0b6e22;
+  border-color: #bbf7d0;
 }
 
 .badge-specialist {
-  background-color: #ccfbf1;
-  color: #0f766e;
-  border-color: #5eead4;
+  background-color: #ecfeff;
+  color: #037a73;
+  border-color: #99f6e4;
 }
 
 .badge-expert {
-  background-color: #dbeafe;
-  color: #1d4ed8;
-  border-color: #93c5fd;
+  background-color: #eff6ff;
+  color: #1640d6;
+  border-color: #bfdbfe;
 }
 
 .badge-candidate-master {
-  background-color: #f3e8ff;
-  color: #7e22ce;
-  border-color: #d8b4fe;
+  background-color: #faf5ff;
+  color: #8b008b;
+  border-color: #e9d5ff;
 }
 
 .badge-master {
-  background-color: #ffedd5;
-  color: #c2410c;
-  border-color: #fdba74;
+  background-color: #fff7ed;
+  color: #c75b00;
+  border-color: #fed7aa;
 }
 
 .badge-grandmaster {
-  background-color: #fee2e2;
-  color: #b91c1c;
-  border-color: #fca5a5;
+  background-color: #fef2f2;
+  color: #c81010;
+  border-color: #fecaca;
 }
 
-/* Rank Podium Highlights */
+/* Rank Podium Badges (Table & Standings) */
 .rank-badge-1 {
   background: linear-gradient(135deg, #fef08a 0%, #eab308 100%);
-  color: #713f12;
+  color: #5c3209;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(234, 179, 8, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 3px rgba(202, 138, 4, 0.28);
 }
 
 .rank-badge-2 {
-  background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+  background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
   color: #1e293b;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(148, 163, 184, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 3px rgba(100, 116, 139, 0.22);
 }
 
 .rank-badge-3 {
-  background: linear-gradient(135deg, #fed7aa 0%, #f97316 100%);
-  color: #7c2d12;
+  background: linear-gradient(135deg, #fed7aa 0%, #ea580c 100%);
+  color: #fff7ed;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(249, 115, 22, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(234, 88, 12, 0.25);
 }
 
-/* Pulse animation for active participants */
+/* Status Indicators */
 @keyframes active-pulse {
   0%, 100% {
     opacity: 1;
-    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
   }
   50% {
-    opacity: 0.55;
-    transform: scale(1.15);
+    opacity: 0.75;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0);
   }
 }
 
 .active-indicator {
   display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
   border-radius: 9999px;
   background-color: #10b981;
-  animation: active-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: active-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .retired-indicator {
   display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
   border-radius: 9999px;
-  background-color: #9ca3af;
+  background-color: #a1a1aa;
 }
 
-/* Delta indicators */
-.delta-positive {
-  color: #16a34a;
-  background-color: #f0fdf4;
-  border-color: #bbf7d0;
-}
-
-.delta-negative {
-  color: #dc2626;
-  background-color: #fef2f2;
-  border-color: #fecaca;
-}
-
-.delta-zero {
-  color: #6b7280;
-  background-color: #f9fafb;
-  border-color: #e5e7eb;
-}
-
-/* Interactive table hover effects */
+/* Interactive Leaderboard Row with subtle tier-colored left accent on hover */
 .hover-table-row {
-  transition: background-color 0.15s ease-in-out;
+  position: relative;
+  transition: background-color 0.14s ease;
 }
 
 .hover-table-row:hover {
-  background-color: #f8fafc;
+  background-color: #f8f8f5;
 }
 
-/* Card hover animation */
+.hover-table-row td:first-child {
+  box-shadow: inset 3px 0 0 transparent;
+  transition: box-shadow 0.14s ease;
+}
+
+.hover-table-row:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--row-tier-color, #1b6ed6);
+}
+
+/* School team highlight row inside external standings */
+.school-standing-row {
+  background-color: rgba(27, 110, 214, 0.035);
+}
+
+.school-standing-row:hover {
+  background-color: rgba(27, 110, 214, 0.065);
+}
+
+.school-standing-row td:first-child {
+  box-shadow: inset 3px 0 0 #1b6ed6;
+}
+
+/* Contest card */
 .contest-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .contest-card:hover {
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 24px -14px rgba(20, 21, 26, 0.12);
+}
+
+/* Mathematical formula typography blocks for Rules view */
+.formula-block {
+  font-family: var(--font-mono);
+  background: #fafaf7;
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--ink-primary);
+  border-radius: 8px;
+  padding: 0.875rem 1.125rem;
+  color: var(--ink-primary);
+  overflow-x: auto;
+}
+
+.math-inline {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-style: italic;
+  color: var(--ink-primary);
+  padding: 0 0.08rem;
+}
+
+.math-inline sub,
+.math-inline sup {
+  font-style: normal;
+  font-size: 0.72em;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.2rem;
+  font-size: 0.88em;
+  line-height: 1.15;
+}
+
+.math-frac > span:first-child {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.25rem 0.1rem;
+}
+
+.math-frac > span:last-child {
+  padding: 0.28rem 0.25rem 0;
+}
+
+/* Modal animation */
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-backdrop-anim {
+  animation: modal-backdrop-in 0.18s ease-out both;
+}
+
+.modal-panel-anim {
+  animation: modal-panel-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Sortable column header */
+.sort-th {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.14s ease;
+}
+
+.sort-th:hover {
+  color: var(--ink-primary);
+}
+
+/* Custom crisp scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d3ca;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a9a79d;
+}
+
+/* Keyboard shortcut badge */
+.kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1;
+  padding: 0.2rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+}
+
+/* Subtle loading skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-line {
+  background: linear-gradient(90deg, #eeede7 25%, #f7f7f4 50%, #eeede7 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 6px;
 }

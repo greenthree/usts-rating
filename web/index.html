@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>苏州科技大学 ACM/XCPC 集训队 Rating 积分系统</title>
-  
+  <title>USTS ACM/XCPC · 苏州科技大学集训队 Rating 积分系统</title>
+
+  <!-- Editorial & Technical Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS Play CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -12,13 +17,19 @@
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81'
+            ink: {
+              DEFAULT: '#14151a',
+              secondary: '#4c505c',
+              muted: '#808594'
+            },
+            paper: {
+              DEFAULT: '#f6f6f3',
+              subtle: '#f1f0ec',
+              line: '#e4e3dc'
+            },
+            cobalt: {
+              DEFAULT: '#1b6ed6',
+              soft: '#eff6ff'
             }
           }
         }
@@ -32,311 +43,591 @@
   <!-- Apache ECharts CDN -->
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 
-  <!-- Custom Stylesheet with Codeforces-style Tier Visuals -->
-  <link rel="stylesheet" href="style.css">
+  <!-- Editorial Swiss Precision Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+<body class="min-h-screen flex flex-col">
   <div id="app" v-cloak class="flex flex-col min-h-screen">
-    
-    <!-- Top Global Header / Navigation -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+
+    <!-- Top Emblem Tri-Color Accent Hairline -->
+    <div class="emblem-top-bar w-full"></div>
+
+    <!-- =================================================================== -->
+    <!-- GLOBAL EDITORIAL MASTHEAD -->
+    <!-- =================================================================== -->
+    <header class="masthead sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-          
-          <!-- Logo & Brand Title -->
-          <div class="flex items-center gap-3 cursor-pointer" @click="activeTab = 'leaderboard'">
-            <img src="ustsacm.png" alt="" width="40" height="40" class="w-10 h-10 shrink-0 object-contain">
+        <div class="flex items-center justify-between h-16 gap-4">
+
+          <!-- Brand Lockup -->
+          <button
+            type="button"
+            @click="activeTab = 'leaderboard'"
+            class="flex items-center gap-3 text-left group focus:outline-none"
+          >
+            <div class="w-9 h-9 rounded-lg bg-white border border-[#e4e3dc] flex items-center justify-center p-1.5 shadow-xs group-hover:border-[#cfcec4] transition-colors shrink-0">
+              <img src="ustsacm.png" alt="USTS ACM" width="28" height="28" class="w-full h-full object-contain">
+            </div>
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-extrabold text-lg text-slate-900 tracking-tight">USTS ACM/XCPC</span>
-                <span class="px-2 py-0.5 text-xs font-semibold rounded bg-indigo-50 text-indigo-700 border border-indigo-200/60">Rating System</span>
+                <span class="font-display font-bold text-base sm:text-lg text-[#14151a] tracking-tight leading-none">
+                  USTS RATING
+                </span>
+                <span class="hidden sm:inline-block font-mono-num text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#f1f0ec] text-[#4c505c] border border-[#e4e3dc]">
+                  ACM/XCPC
+                </span>
               </div>
-              <p class="text-xs text-slate-500 hidden sm:block">苏州科技大学程序设计竞赛集训队 · 校内外积分看板</p>
+              <p class="text-[11px] text-[#808594] hidden md:block mt-0.5 leading-none">
+                苏州科技大学程序设计竞赛集训队 · 校内外融合积分看板
+              </p>
             </div>
-          </div>
+          </button>
 
-          <!-- Main Navigation Tabs -->
-          <nav class="flex items-center space-x-1 sm:space-x-2">
+          <!-- Primary Segmented Navigation -->
+          <nav aria-label="主导航" class="segmented-track flex items-center gap-0.5">
             <button
+              type="button"
               @click="activeTab = 'leaderboard'"
               :class="[
-                'px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center gap-1.5',
+                'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-[7px] transition-all duration-150 flex items-center gap-1.5',
                 activeTab === 'leaderboard'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-[#14151a] text-white shadow-xs'
+                  : 'text-[#4c505c] hover:text-[#14151a]'
               ]"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"></path>
               </svg>
               <span>总排行榜</span>
             </button>
 
             <button
+              type="button"
               @click="activeTab = 'contests'"
               :class="[
-                'px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center gap-1.5',
+                'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-[7px] transition-all duration-150 flex items-center gap-1.5',
                 activeTab === 'contests'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-[#14151a] text-white shadow-xs'
+                  : 'text-[#4c505c] hover:text-[#14151a]'
               ]"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"></path>
               </svg>
               <span>比赛记录</span>
             </button>
 
             <button
+              type="button"
               @click="activeTab = 'rules'"
               :class="[
-                'px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center gap-1.5',
+                'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-[7px] transition-all duration-150 flex items-center gap-1.5',
                 activeTab === 'rules'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-[#14151a] text-white shadow-xs'
+                  : 'text-[#4c505c] hover:text-[#14151a]'
               ]"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
               </svg>
-              <span>积分规则说明</span>
+              <span class="hidden xs:inline sm:inline">积分规则</span>
             </button>
           </nav>
+
         </div>
       </div>
     </header>
 
-    <!-- Error Alert Banner (if rating_db.json fails to load) -->
-    <div v-if="errorMessage" class="bg-red-50 border-b border-red-200 px-4 py-3 text-red-700 text-sm">
-      <div class="max-w-7xl mx-auto flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+    <!-- Error Alert Banner -->
+    <div v-if="errorMessage" class="bg-red-50 border-b border-red-200 px-4 py-3 text-red-800 text-xs sm:text-sm">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-red-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
           </svg>
           <span>{{ errorMessage }}</span>
         </div>
-        <button @click="loadData" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold">
+        <button
+          type="button"
+          @click="loadData"
+          class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded-md text-xs font-semibold shrink-0 transition-colors"
+        >
           重新加载
         </button>
       </div>
     </div>
 
-    <!-- Main Content Body -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- =================================================================== -->
+    <!-- MAIN WORKSPACE -->
+    <!-- =================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
       <!-- ================================================================= -->
       <!-- VIEW 1: LEADERBOARD (总排行榜) -->
       <!-- ================================================================= -->
       <section v-if="activeTab === 'leaderboard'" class="space-y-6">
-        
-        <!-- 4 Summary Statistics Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Card 1: 现役队员数 -->
-          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+
+        <!-- Hero Header + Monolithic 4-Cell Swiss KPI Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- Left: Title & Interactive Tier Spectrum -->
+          <div class="lg:col-span-7 paper-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div>
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">现役队员数</p>
-              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{{ summaryStats.activeCount }}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">全队 {{ summaryStats.teamCount }} 人</p>
+              <div class="flex items-center gap-2 text-[11px] font-mono-num uppercase tracking-widest text-[#808594]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1b6ed6]"></span>
+                <span>Multi-Player Elo · XCPC Benchmark</span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#14151a] tracking-tight mt-1.5">
+                集训队战力排行榜
+              </h1>
+              <p class="text-xs sm:text-sm text-[#4c505c] mt-1.5 leading-relaxed">
+                基于全国 XCPC-Elo 外部战力锚点与校内零和校准模型，统一评估个人与团队竞技表现。
+              </p>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
-              👥
+
+            <!-- Interactive 7-Tier Spectrum Distribution Bar -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-[#4c505c]">
+                  当前视角段位分布
+                  <span class="font-mono-num text-[#808594] font-normal ml-1">({{ statusFilter === 'active' ? '现役' : (statusFilter === 'retired' ? '退役' : '全部') }})</span>
+                </span>
+                <button
+                  v-if="tierFilter !== 'all'"
+                  type="button"
+                  @click="tierFilter = 'all'"
+                  class="text-[#1b6ed6] hover:underline font-medium"
+                >
+                  清除段位筛选
+                </button>
+                <span v-else class="text-[#808594]">点击色块按段位筛选</span>
+              </div>
+
+              <!-- Segmented Spectrum Bar -->
+              <div class="h-2.5 w-full rounded-full bg-[#f1f0ec] overflow-hidden flex gap-[2px] p-[1px]">
+                <button
+                  v-for="item in tierDistribution"
+                  :key="item.name"
+                  v-show="item.count > 0"
+                  type="button"
+                  @click="toggleTierFilter(item.name)"
+                  :title="`${item.name} (${item.zh}): ${item.count} 人 (${item.percent.toFixed(1)}%)`"
+                  :style="{
+                    width: Math.max(item.percent, 2.5) + '%',
+                    backgroundColor: item.color,
+                    opacity: tierFilter === 'all' || tierFilter === item.name ? 0.92 : 0.25
+                  }"
+                  class="spectrum-segment h-full first:rounded-l-full last:rounded-r-full cursor-pointer focus:outline-none"
+                ></button>
+              </div>
+
+              <!-- Interactive Tier Legend Chips -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <button
+                  v-for="item in tierDistribution"
+                  :key="item.name + '-chip'"
+                  type="button"
+                  @click="toggleTierFilter(item.name)"
+                  :disabled="item.count === 0"
+                  :class="[
+                    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border transition-all',
+                    tierFilter === item.name
+                      ? 'bg-[#14151a] text-white border-[#14151a]'
+                      : item.count > 0
+                        ? 'bg-white text-[#4c505c] border-[#e4e3dc] hover:border-[#cfcec4] cursor-pointer'
+                        : 'bg-transparent text-[#b4b6be] border-transparent cursor-default'
+                  ]"
+                >
+                  <span
+                    class="w-2 h-2 rounded-full shrink-0"
+                    :style="{ backgroundColor: item.color, opacity: item.count > 0 ? 1 : 0.35 }"
+                  ></span>
+                  <span>{{ item.short }}</span>
+                  <span class="font-mono-num opacity-75">{{ item.count }}</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Card 2: 高段位(Master/GM)人数 -->
-          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">高段位 (Master/GM)</p>
-              <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">{{ summaryStats.highTierCount }}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Display Rating ≥ 1600</p>
+          <!-- Right: 4-Cell Monolithic Swiss KPI Matrix -->
+          <div class="lg:col-span-5 paper-card rounded-2xl overflow-hidden grid grid-cols-2 divide-x divide-y divide-[#e4e3dc]">
+            <!-- KPI 1 -->
+            <div class="p-4 sm:p-5 flex flex-col justify-between bg-white hover:bg-[#fafaf8] transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#808594]">现役队员</span>
+                <span class="active-indicator"></span>
+              </div>
+              <div class="mt-3">
+                <div class="font-mono-num text-2xl sm:text-3xl font-bold text-[#14151a] tracking-tight">
+                  {{ summaryStats.activeCount }}
+                </div>
+                <div class="text-[11px] text-[#808594] mt-1 font-mono-num">
+                  全队累计 {{ summaryStats.teamCount }} 人
+                </div>
+              </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
-              🏆
-            </div>
-          </div>
 
-          <!-- Card 3: 现役平均分 -->
-          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">现役平均分</p>
-              <h3 class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">{{ summaryStats.avgRating }}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">现役成员显示分均值</p>
+            <!-- KPI 2 -->
+            <div class="p-4 sm:p-5 flex flex-col justify-between bg-white hover:bg-[#fafaf8] transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#808594]">Master+ 高段位</span>
+                <span class="w-2 h-2 rounded-full bg-[#FF8C00]"></span>
+              </div>
+              <div class="mt-3">
+                <div class="font-mono-num text-2xl sm:text-3xl font-bold text-[#c75b00] tracking-tight">
+                  {{ summaryStats.highTierCount }}
+                </div>
+                <div class="text-[11px] text-[#808594] mt-1 font-mono-num">
+                  Rating ≥ 1600
+                </div>
+              </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
-              📈
-            </div>
-          </div>
 
-          <!-- Card 4: 收录赛事数 -->
-          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">收录赛事数</p>
-              <h3 class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">{{ summaryStats.contestCount }}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">校内外ACM赛制正式赛</p>
+            <!-- KPI 3 -->
+            <div class="p-4 sm:p-5 flex flex-col justify-between bg-white hover:bg-[#fafaf8] transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#808594]">现役平均分</span>
+                <span class="w-2 h-2 rounded-full bg-[#1b6ed6]"></span>
+              </div>
+              <div class="mt-3">
+                <div class="font-mono-num text-2xl sm:text-3xl font-bold text-[#1b6ed6] tracking-tight">
+                  {{ summaryStats.avgRating }}
+                </div>
+                <div class="text-[11px] text-[#808594] mt-1">
+                  现役队员展示分均值
+                </div>
+              </div>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
-              ⚔️
+
+            <!-- KPI 4 -->
+            <div
+              @click="activeTab = 'contests'"
+              class="p-4 sm:p-5 flex flex-col justify-between bg-white hover:bg-[#fafaf8] transition-colors cursor-pointer group"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#808594] group-hover:text-[#14151a] transition-colors">收录赛事</span>
+                <svg class="w-3.5 h-3.5 text-[#808594] group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+                </svg>
+              </div>
+              <div class="mt-3">
+                <div class="font-mono-num text-2xl sm:text-3xl font-bold text-[#14151a] tracking-tight">
+                  {{ summaryStats.contestCount }}
+                </div>
+                <div class="text-[11px] text-[#808594] mt-1">
+                  校内外 ACM 正式赛
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Filter & Search Toolbar -->
-        <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          
-          <!-- Status Switch (Active / Retired / All) -->
-          <div class="flex items-center bg-slate-100 p-1 rounded-lg">
-            <button
-              @click="statusFilter = 'active'"
-              :class="[
-                'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-150',
-                statusFilter === 'active' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              ]"
-            >
-              现役选手
-            </button>
-            <button
-              @click="statusFilter = 'retired'"
-              :class="[
-                'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-150',
-                statusFilter === 'retired' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              ]"
-            >
-              退役队员
-            </button>
-            <button
-              @click="statusFilter = 'all'"
-              :class="[
-                'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md transition-all duration-150',
-                statusFilter === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              ]"
-            >
-              全部队员
-            </button>
-          </div>
+        <!-- Top 3 Podium Spotlight -->
+        <div v-if="showPodium" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div
+            v-for="(user, idx) in podiumUsers"
+            :key="'podium-' + user.participant_id"
+            @click="openUserModal(user)"
+            :class="['podium-card rounded-xl p-5 cursor-pointer flex flex-col justify-between gap-4', 'podium-card-' + (idx + 1)]"
+          >
+            <div class="podium-watermark">0{{ idx + 1 }}</div>
 
-          <!-- Right side: Grade selector + Search Input -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            
-            <!-- Grade Select Dropdown -->
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs text-slate-500 whitespace-nowrap">年级:</span>
-              <select
-                v-model="gradeFilter"
-                class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              >
-                <option value="all">全部年级</option>
-                <option v-for="g in grades" :key="g" :value="g">{{ g }} 级</option>
-              </select>
+            <div class="flex items-start justify-between gap-3 relative z-10">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span
+                    :class="[
+                      'inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-mono-num uppercase tracking-wider',
+                      idx === 0 ? 'rank-badge-1' : (idx === 1 ? 'rank-badge-2' : 'rank-badge-3')
+                    ]"
+                  >
+                    RANK 0{{ idx + 1 }}
+                  </span>
+                  <span class="tier-badge" :class="getTier(user.display_rating).badgeClass">
+                    <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: getTier(user.display_rating).color }"></span>
+                    <span>{{ getTier(user.display_rating).name }}</span>
+                  </span>
+                </div>
+                <h3
+                  class="text-lg font-extrabold tracking-tight truncate"
+                  :style="{ color: user.color }"
+                >
+                  {{ user.name }}
+                </h3>
+                <p class="text-xs text-[#808594] mt-0.5 truncate">
+                  {{ user.class_name || user.major || '未登记班级' }} · {{ user.grade }}级
+                </p>
+              </div>
             </div>
 
-            <!-- Search by Name or Student ID -->
-            <div class="relative">
-              <input
-                v-model="searchQuery"
-                type="text"
-                placeholder="搜索姓名、拼音、专业班级..."
-                class="w-full sm:w-56 pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none placeholder-slate-400"
-              />
-              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
+            <div class="flex items-end justify-between border-t border-[#f1f0ec] pt-3.5 relative z-10">
+              <div>
+                <span class="text-[10px] font-mono-num uppercase tracking-wider text-[#808594] block">Display Rating</span>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span
+                    class="font-mono-num text-2xl sm:text-3xl font-extrabold tracking-tight leading-none"
+                    :style="{ color: user.color }"
+                  >
+                    {{ user.display_rating }}
+                  </span>
+                  <span
+                    v-if="getLastDelta(user) !== null"
+                    :class="[
+                      'font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded',
+                      getLastDelta(user) > 0
+                        ? 'text-emerald-700 bg-emerald-50'
+                        : getLastDelta(user) < 0
+                          ? 'text-red-700 bg-red-50'
+                          : 'text-[#808594] bg-[#f1f0ec]'
+                    ]"
+                  >
+                    {{ getLastDelta(user) > 0 ? '+' : '' }}{{ getLastDelta(user).toFixed(1) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="text-right font-mono-num text-[11px] text-[#808594] space-y-0.5">
+                <div>峰值 <strong class="text-[#14151a]">{{ user.max_display_rating }}</strong></div>
+                <div>{{ user.rated_count }} 场计分</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Precision Filter & Search Bar -->
+        <div class="paper-card rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+
+          <!-- Left: Status Segmented Control + Newbie Notice Pill -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="segmented-track inline-flex items-center">
               <button
-                v-if="searchQuery"
-                @click="searchQuery = ''"
-                class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600"
+                type="button"
+                @click="statusFilter = 'active'"
+                :class="[
+                  'px-3.5 py-1.5 text-xs sm:text-sm font-semibold segmented-btn',
+                  statusFilter === 'active' ? 'segmented-btn-active' : ''
+                ]"
               >
-                ×
+                现役选手
+              </button>
+              <button
+                type="button"
+                @click="statusFilter = 'retired'"
+                :class="[
+                  'px-3.5 py-1.5 text-xs sm:text-sm font-semibold segmented-btn',
+                  statusFilter === 'retired' ? 'segmented-btn-active' : ''
+                ]"
+              >
+                退役队员
+              </button>
+              <button
+                type="button"
+                @click="statusFilter = 'all'"
+                :class="[
+                  'px-3.5 py-1.5 text-xs sm:text-sm font-semibold segmented-btn',
+                  statusFilter === 'all' ? 'segmented-btn-active' : ''
+                ]"
+              >
+                全部队员
               </button>
             </div>
 
-            <!-- Total count label -->
-            <span class="text-xs text-slate-500 text-right sm:text-left whitespace-nowrap self-center">
-              匹配 <strong class="text-slate-800">{{ filteredUsers.length }}</strong> 人
-            </span>
+            <!-- Subtle Inline Newbie Protection Notice -->
+            <button
+              type="button"
+              @click="activeTab = 'rules'"
+              class="inline-flex items-center gap-1.5 text-[11px] text-[#6d5a2b] bg-[#fbf7eb] border border-[#efe2be] rounded-lg px-2.5 py-1.5 hover:border-[#dfca90] transition-colors text-left"
+              title="查看双轨制积分与新手保护规则"
+            >
+              <svg class="w-3.5 h-3.5 text-[#c78b00] shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+              </svg>
+              <span>三场以下处于新手保护期，满三场展示真实分</span>
+            </button>
+          </div>
+
+          <!-- Right: Grade Dropdown + Search Input + Count -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <!-- Grade Filter -->
+            <select
+              v-model="gradeFilter"
+              aria-label="按年级筛选"
+              class="w-full sm:w-auto bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a] text-xs sm:text-sm font-medium rounded-lg px-3 py-1.5 focus:border-[#14151a] focus:bg-white focus:outline-none transition-colors cursor-pointer"
+            >
+              <option value="all">全部年级</option>
+              <option v-for="g in grades" :key="g" :value="g">{{ g }} 级</option>
+            </select>
+
+            <!-- Search Input -->
+            <div class="relative flex-1 sm:flex-initial">
+              <input
+                id="leaderboard-search-input"
+                v-model="searchQuery"
+                type="text"
+                placeholder="搜索姓名、拼音、专业班级…"
+                class="w-full sm:w-60 pl-8 pr-10 py-1.5 bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a] text-xs sm:text-sm rounded-lg focus:border-[#14151a] focus:bg-white focus:outline-none placeholder-[#9497a3] transition-colors"
+              />
+              <svg class="w-3.5 h-3.5 text-[#808594] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
+              </svg>
+              <button
+                v-if="searchQuery"
+                type="button"
+                @click="searchQuery = ''"
+                aria-label="清除搜索"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#808594] hover:text-[#14151a] text-sm font-bold"
+              >
+                ×
+              </button>
+              <span v-else class="kbd-hint hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">/</span>
+            </div>
+
+            <!-- Result Count -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 text-xs text-[#808594] whitespace-nowrap pl-1">
+              <span>匹配 <strong class="font-mono-num text-[#14151a]">{{ filteredUsers.length }}</strong> 人</span>
+              <button
+                v-if="gradeFilter !== 'all' || tierFilter !== 'all' || searchQuery || sortBy !== 'display_rating' || sortOrder !== 'desc'"
+                type="button"
+                @click="resetLeaderboardFilters"
+                class="text-[#1b6ed6] hover:underline font-medium"
+              >
+                重置
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Newbie Protection Notice Banner -->
-        <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-amber-900 shadow-sm">
-          <svg class="w-5 h-5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-          </svg>
-          <div class="flex-1">
-            <span class="font-semibold text-amber-800">提示：</span>
-            <span>三场以下属于新手保护阶段，三场及以上开始显示真实分数。</span>
-          </div>
-        </div>
-
-        <!-- Leaderboard Table -->
-        <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <!-- Leaderboard Data Table -->
+        <div class="paper-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                <tr class="bg-[#fafaf7] border-b border-[#e4e3dc] text-[#808594] text-[11px] font-semibold uppercase tracking-wider">
                   <th class="py-3.5 px-4 text-center w-16">排名</th>
-                  <th class="py-3.5 px-4">选手姓名</th>
-                  <th class="py-3.5 px-4">专业班级</th>
+                  <th class="py-3.5 px-4">选手</th>
+                  <th class="py-3.5 px-4 hidden md:table-cell">专业班级</th>
                   <th class="py-3.5 px-4">年级</th>
-                  <th class="py-3.5 px-4">当前段位</th>
-                  <th class="py-3.5 px-4 text-right">当前积分</th>
-                  <th class="py-3.5 px-4 text-right">最高分</th>
-                  <th class="py-3.5 px-4 text-center">场次</th>
+                  <th class="py-3.5 px-4">段位</th>
+                  <th
+                    @click="toggleSort('display_rating')"
+                    class="py-3.5 px-4 text-right sort-th"
+                  >
+                    <span class="inline-flex items-center justify-end gap-1">
+                      <span>当前积分</span>
+                      <span class="font-mono-num text-[10px]" :class="sortBy === 'display_rating' ? 'text-[#14151a]' : 'opacity-35'">
+                        {{ sortBy === 'display_rating' ? (sortOrder === 'desc' ? '↓' : '↑') : '↕' }}
+                      </span>
+                    </span>
+                  </th>
+                  <th
+                    @click="toggleSort('max_display_rating')"
+                    class="py-3.5 px-4 text-right sort-th hidden sm:table-cell"
+                  >
+                    <span class="inline-flex items-center justify-end gap-1">
+                      <span>历史峰值</span>
+                      <span class="font-mono-num text-[10px]" :class="sortBy === 'max_display_rating' ? 'text-[#14151a]' : 'opacity-35'">
+                        {{ sortBy === 'max_display_rating' ? (sortOrder === 'desc' ? '↓' : '↑') : '↕' }}
+                      </span>
+                    </span>
+                  </th>
+                  <th
+                    @click="toggleSort('rated_count')"
+                    class="py-3.5 px-4 text-center sort-th"
+                  >
+                    <span class="inline-flex items-center justify-center gap-1">
+                      <span>场次</span>
+                      <span class="font-mono-num text-[10px]" :class="sortBy === 'rated_count' ? 'text-[#14151a]' : 'opacity-35'">
+                        {{ sortBy === 'rated_count' ? (sortOrder === 'desc' ? '↓' : '↑') : '↕' }}
+                      </span>
+                    </span>
+                  </th>
                   <th class="py-3.5 px-4 text-center">状态</th>
-                  <th class="py-3.5 px-4 text-center">操作</th>
+                  <th class="py-3.5 px-4 text-center w-14">档案</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-sm">
+
+              <!-- Skeleton Loading Rows -->
+              <tbody v-if="loading" class="divide-y divide-[#f1f0ec]">
+                <tr v-for="n in 8" :key="'skel-' + n">
+                  <td class="py-4 px-4"><div class="skeleton-line h-5 w-7 mx-auto"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-5 w-24"></div></td>
+                  <td class="py-4 px-4 hidden md:table-cell"><div class="skeleton-line h-4 w-28"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-4 w-12"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-5 w-24"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-5 w-14 ml-auto"></div></td>
+                  <td class="py-4 px-4 hidden sm:table-cell"><div class="skeleton-line h-4 w-12 ml-auto"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-4 w-8 mx-auto"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-4 w-12 mx-auto"></div></td>
+                  <td class="py-4 px-4"><div class="skeleton-line h-4 w-6 mx-auto"></div></td>
+                </tr>
+              </tbody>
+
+              <!-- Live Ranked Rows -->
+              <tbody v-else class="divide-y divide-[#f1f0ec] text-sm">
                 <tr
                   v-for="(user, index) in filteredUsers"
                   :key="user.participant_id"
                   @click="openUserModal(user)"
-                  class="hover-table-row cursor-pointer transition-colors duration-150"
+                  :style="{ '--row-tier-color': user.color }"
+                  class="hover-table-row cursor-pointer group"
                 >
-                  <!-- Rank column -->
-                  <td class="py-3.5 px-4 text-center font-bold">
+                  <!-- Rank -->
+                  <td class="py-3.5 px-4 text-center">
                     <span
                       v-if="index === 0"
-                      class="inline-flex items-center justify-center w-7 h-7 rounded-full rank-badge-1 text-xs"
+                      class="inline-flex items-center justify-center w-7 h-7 rounded-lg rank-badge-1 font-mono-num text-xs"
                     >
                       1
                     </span>
                     <span
                       v-else-if="index === 1"
-                      class="inline-flex items-center justify-center w-7 h-7 rounded-full rank-badge-2 text-xs"
+                      class="inline-flex items-center justify-center w-7 h-7 rounded-lg rank-badge-2 font-mono-num text-xs"
                     >
                       2
                     </span>
                     <span
                       v-else-if="index === 2"
-                      class="inline-flex items-center justify-center w-7 h-7 rounded-full rank-badge-3 text-xs"
+                      class="inline-flex items-center justify-center w-7 h-7 rounded-lg rank-badge-3 font-mono-num text-xs"
                     >
                       3
                     </span>
-                    <span v-else class="text-slate-400 font-mono text-xs">
-                      #{{ index + 1 }}
+                    <span v-else class="font-mono-num text-xs text-[#808594] font-medium">
+                      {{ String(index + 1).padStart(2, '0') }}
                     </span>
                   </td>
 
-                  <!-- Name (Bold in Tier Color) -->
+                  <!-- Name in Authentic Tier Color -->
                   <td class="py-3.5 px-4">
-                    <span
-                      :style="{ color: user.color }"
-                      class="font-bold hover:underline transition-all duration-150"
-                    >
-                      {{ user.name }}
-                    </span>
+                    <div class="flex items-center gap-2">
+                      <span
+                        :style="{ color: user.color }"
+                        class="font-bold group-hover:underline decoration-1 underline-offset-2"
+                      >
+                        {{ user.name }}
+                      </span>
+                      <span
+                        v-if="user.rated_count < 3"
+                        title="新手保护阶段（未满 3 场）"
+                        class="text-[10px] font-mono-num px-1.5 py-0.2 rounded bg-[#f6f6f3] text-[#808594] border border-[#e4e3dc]"
+                      >
+                        定级中
+                      </span>
+                    </div>
+                    <div class="text-[11px] text-[#808594] md:hidden mt-0.5">
+                      {{ user.class_name || '-' }}
+                    </div>
                   </td>
 
-                  <!-- Major & Class -->
-                  <td class="py-3.5 px-4 text-xs font-medium text-slate-600">
+                  <!-- Class / Major -->
+                  <td class="py-3.5 px-4 text-xs text-[#4c505c] hidden md:table-cell">
                     <span v-if="user.class_name">{{ user.class_name }}</span>
-                    <span v-else class="text-slate-400 font-mono">-</span>
+                    <span v-else class="text-[#b4b6be] font-mono-num">—</span>
                   </td>
 
                   <!-- Grade -->
                   <td class="py-3.5 px-4">
-                    <span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/60">
-                      {{ user.grade }}级
+                    <span class="font-mono-num inline-block px-2 py-0.5 rounded text-xs font-medium bg-[#f6f6f3] text-[#4c505c] border border-[#e4e3dc]">
+                      {{ user.grade }}
                     </span>
                   </td>
 
@@ -346,38 +637,50 @@
                       class="tier-badge"
                       :class="getTier(user.display_rating).badgeClass"
                     >
-                      <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: getTier(user.display_rating).color }"></span>
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" :style="{ backgroundColor: getTier(user.display_rating).color }"></span>
                       <span>{{ getTier(user.display_rating).name }}</span>
                     </span>
                   </td>
 
-                  <!-- Display Rating (Large Bold) -->
-                  <td class="py-3.5 px-4 text-right">
-                    <span
-                      :style="{ color: user.color }"
-                      class="font-extrabold text-base tracking-tight font-mono"
-                    >
-                      {{ user.display_rating }}
-                    </span>
+                  <!-- Display Rating + Last Momentum -->
+                  <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-baseline justify-end gap-1.5">
+                      <span
+                        :style="{ color: user.color }"
+                        class="font-mono-num font-extrabold text-base tracking-tight"
+                      >
+                        {{ user.display_rating }}
+                      </span>
+                      <span
+                        v-if="getLastDelta(user) !== null"
+                        :title="`最近一场变动: ${getLastDelta(user) > 0 ? '+' : ''}${getLastDelta(user).toFixed(1)}`"
+                        :class="[
+                          'font-mono-num text-[10px] font-semibold hidden sm:inline',
+                          getLastDelta(user) > 0 ? 'text-emerald-600' : (getLastDelta(user) < 0 ? 'text-red-500' : 'text-[#a1a1aa]')
+                        ]"
+                      >
+                        {{ getLastDelta(user) > 0 ? '+' : '' }}{{ Math.round(getLastDelta(user)) }}
+                      </span>
+                    </div>
                   </td>
 
-                  <!-- Max Display Rating -->
-                  <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-600 font-semibold">
-                    {{ user.max_display_rating }}
+                  <!-- Peak Rating -->
+                  <td class="py-3.5 px-4 text-right font-mono-num text-xs text-[#4c505c] font-semibold hidden sm:table-cell">
+                    <span>{{ user.max_display_rating }}</span>
                   </td>
 
-                  <!-- Rated Contests Count -->
+                  <!-- Rated Count -->
                   <td class="py-3.5 px-4 text-center">
-                    <span class="inline-block px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-slate-100 text-slate-700">
+                    <span class="font-mono-num text-xs font-medium text-[#4c505c]">
                       {{ user.rated_count }}
                     </span>
                   </td>
 
-                  <!-- Participation Status -->
-                  <td class="py-3.5 px-4 text-center">
+                  <!-- Status -->
+                  <td class="py-3.5 px-4 text-center whitespace-nowrap">
                     <span
                       v-if="user.is_team_member === false"
-                      class="whitespace-nowrap rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700"
+                      class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-[#1b6ed6] border border-blue-200/70 text-[11px] font-semibold"
                     >
                       队外新生
                     </span>
@@ -390,25 +693,39 @@
                     </span>
                     <span
                       v-else
-                      class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400"
+                      class="inline-flex items-center gap-1.5 text-xs font-medium text-[#808594]"
                     >
                       <span class="retired-indicator"></span>
                       <span>退役</span>
                     </span>
                   </td>
 
-                  <!-- Action Button -->
+                  <!-- Action Chevron -->
                   <td class="py-3.5 px-4 text-center" @click.stop="openUserModal(user)">
-                    <button class="px-2.5 py-1 text-xs font-semibold rounded text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 transition-colors">
-                      详情 &gt;
+                    <button
+                      type="button"
+                      aria-label="查看选手详情"
+                      class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-[#808594] group-hover:text-[#14151a] group-hover:bg-[#eeede7] transition-colors"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"></path>
+                      </svg>
                     </button>
                   </td>
                 </tr>
 
                 <!-- Empty State -->
                 <tr v-if="filteredUsers.length === 0">
-                  <td colspan="10" class="py-12 text-center text-slate-400 text-sm">
-                    未找到符合条件的选手
+                  <td colspan="10" class="py-16 text-center">
+                    <div class="text-sm font-medium text-[#4c505c]">未找到符合条件的选手</div>
+                    <p class="text-xs text-[#808594] mt-1">尝试调整筛选状态、年级或搜索关键词</p>
+                    <button
+                      type="button"
+                      @click="resetLeaderboardFilters"
+                      class="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#14151a] text-white hover:bg-[#2a2c36] transition-colors"
+                    >
+                      重置所有筛选
+                    </button>
                   </td>
                 </tr>
               </tbody>
@@ -421,251 +738,426 @@
       <!-- VIEW 2: CONTESTS (比赛记录) -->
       <!-- ================================================================= -->
       <section v-if="activeTab === 'contests'" class="space-y-6">
-        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">比赛记录</h2>
 
-        <div v-if="!errorMessage" role="group" aria-label="比赛类型" class="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:max-w-sm">
+        <!-- Contests Header & Controls -->
+        <div class="paper-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div>
+            <div class="flex items-center gap-2 text-[11px] font-mono-num uppercase tracking-widest text-[#808594]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#e5a910]"></span>
+              <span>Match Dossier &amp; Scoreboards</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#14151a] tracking-tight mt-1.5">
+              赛事档案与完整榜单
+            </h1>
+            <p class="text-xs sm:text-sm text-[#4c505c] mt-1">
+              按时间倒序归档全部校内外计分赛，支持按需加载榜单、快速筛选本校队伍与查看个人结算。
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <!-- Contest Category Switcher -->
+            <div v-if="!errorMessage" role="group" aria-label="比赛类型" class="segmented-track inline-flex items-center">
+              <button
+                v-for="category in contestCategories"
+                :key="category.type"
+                type="button"
+                :aria-pressed="contestType === category.type"
+                @click="contestType = category.type"
+                :class="[
+                  'flex items-center justify-center gap-2 rounded-[7px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all',
+                  contestType === category.type
+                    ? 'bg-[#14151a] text-white shadow-xs'
+                    : 'text-[#4c505c] hover:text-[#14151a]'
+                ]"
+              >
+                <span>{{ category.label }}</span>
+                <span
+                  v-if="!loading"
+                  :class="[
+                    'font-mono-num text-[11px] px-1.5 py-0.2 rounded',
+                    contestType === category.type ? 'bg-white/15 text-white' : 'bg-[#e4e3dc]/70 text-[#4c505c]'
+                  ]"
+                >
+                  {{ contestsByType[category.type].length }}
+                </span>
+              </button>
+            </div>
+
+            <!-- Contest Search Input -->
+            <div class="relative">
+              <input
+                id="contest-search-input"
+                v-model="contestSearch"
+                type="text"
+                placeholder="筛选赛事名称或年份…"
+                class="w-full sm:w-56 pl-8 pr-8 py-1.5 bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a] text-xs sm:text-sm rounded-lg focus:border-[#14151a] focus:bg-white focus:outline-none placeholder-[#9497a3] transition-colors"
+              />
+              <svg class="w-3.5 h-3.5 text-[#808594] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
+              </svg>
+              <button
+                v-if="contestSearch"
+                type="button"
+                @click="contestSearch = ''"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#808594] hover:text-[#14151a] text-sm font-bold"
+              >
+                ×
+              </button>
+              <span v-else class="kbd-hint hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">/</span>
+            </div>
+          </div>
+        </div>
+
+        <p v-if="loading" role="status" class="py-12 text-center text-sm text-[#808594]">正在加载比赛记录…</p>
+
+        <div
+          v-else-if="!errorMessage && !visibleContests.length"
+          role="status"
+          class="paper-card rounded-2xl px-6 py-14 text-center"
+        >
+          <p class="text-sm font-medium text-[#4c505c]">
+            {{ contestSearch ? '未找到匹配的赛事' : (contestType === 'INTERNAL_SCHOOL' ? '暂无校内赛数据' : '暂无校外赛数据') }}
+          </p>
           <button
-            v-for="category in contestCategories"
-            :key="category.type"
+            v-if="contestSearch"
             type="button"
-            :aria-pressed="contestType === category.type"
-            @click="contestType = category.type"
-            class="flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-            :class="contestType === category.type ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/60 hover:text-slate-900'"
+            @click="contestSearch = ''"
+            class="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#14151a] text-white"
           >
-            <span>{{ category.label }}</span>
-            <span v-if="!loading" class="text-xs font-medium tabular-nums">{{ contestsByType[category.type].length }} 场</span>
+            清除筛选
           </button>
         </div>
 
-        <p v-if="loading" role="status" class="py-12 text-center text-sm text-slate-600">正在加载比赛记录…</p>
-        <p
-          v-else-if="!errorMessage && !visibleContests.length"
-          role="status"
-          class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-12 text-center text-sm font-medium text-slate-600"
-        >
-          {{ contestType === 'INTERNAL_SCHOOL' ? '暂无校内赛数据' : '暂无校外赛数据' }}
-        </p>
-
-        <!-- Contest Cards Accordion -->
-        <div v-else-if="!errorMessage" class="space-y-4">
-          <div
+        <!-- Contest Dossier Accordion List -->
+        <div v-else-if="!errorMessage" class="space-y-3.5">
+          <article
             v-for="contest in visibleContests"
             :key="contest.contest_id"
-            class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden contest-card"
+            :id="'contest-card-' + contest.contest_id"
+            class="contest-card rounded-2xl overflow-hidden"
           >
-            <!-- Contest Card Header -->
-            <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base sm:text-lg font-bold text-slate-900">
-                    {{ contest.title }}
-                  </h3>
-                  <!-- Contest Type & Weight Badge -->
-                  <span
-                    v-if="contest.contest_type === 'INTERNAL_SCHOOL'"
-                    class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-purple-50 text-purple-700 border border-purple-200"
-                  >
-                    校内赛 (权重 0.80, 零和校准)
+            <!-- Contest Header Row -->
+            <div
+              @click="toggleContest(contest.contest_id)"
+              class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-[#fafaf8] transition-colors"
+            >
+              <div class="flex items-start gap-4 min-w-0">
+                <!-- Date Monolith -->
+                <div class="hidden sm:flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-[#f6f6f3] border border-[#e4e3dc] shrink-0 font-mono-num">
+                  <span class="text-[10px] font-semibold text-[#808594] leading-none">
+                    {{ formatDateParts(contest.start_time).year }}
                   </span>
-                  <span
-                    v-else
-                    class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200"
-                  >
-                    校外赛 (权重 1.00, 外部锚点基准)
+                  <span class="text-sm font-extrabold text-[#14151a] mt-1 leading-none">
+                    {{ formatDateParts(contest.start_time).md }}
                   </span>
                 </div>
-                <div class="flex items-center gap-4 text-xs text-slate-500">
-                  <span>📅 比赛时间: {{ formatDateTime(contest.start_time) }}</span>
-                  <span>👥 参赛队伍: {{ contest.team_count !== undefined ? contest.team_count : (contest.standings || []).length }} 支</span>
+
+                <!-- Contest Title & Metadata -->
+                <div class="min-w-0 space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-[#14151a] leading-snug">
+                      {{ contest.title }}
+                    </h3>
+                    <span
+                      v-if="contest.contest_type === 'INTERNAL_SCHOOL'"
+                      class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-purple-50 text-purple-800 border border-purple-200/80 whitespace-nowrap"
+                    >
+                      校内赛 · 0.80× · 零和校准
+                    </span>
+                    <span
+                      v-else
+                      class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 whitespace-nowrap"
+                    >
+                      校外赛 · 1.00× · 外部锚点
+                    </span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#808594] font-mono-num">
+                    <span>{{ formatDateTime(contest.start_time) }}</span>
+                    <span>总计 <strong class="text-[#4c505c]">{{ contest.team_count !== undefined ? contest.team_count : (contest.standings || []).length }}</strong> 队</span>
+                    <span v-if="contestSchoolSummary[contest.contest_id]" class="text-[#1b6ed6] font-sans font-medium">
+                      本校 <strong class="font-mono-num">{{ contestSchoolSummary[contest.contest_id].teams }}</strong> 队 / <strong class="font-mono-num">{{ contestSchoolSummary[contest.contest_id].members }}</strong> 人
+                      <template v-if="contestSchoolSummary[contest.contest_id].bestRank">
+                        · 最佳 <strong class="font-mono-num">#{{ formatRank(contestSchoolSummary[contest.contest_id].bestRank) }}</strong>
+                      </template>
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <!-- Toggle Expand / Collapse Button -->
+              <!-- Expand / Collapse Button -->
               <button
-                @click="toggleContest(contest.contest_id)"
+                type="button"
+                @click.stop="toggleContest(contest.contest_id)"
                 :aria-expanded="isContestExpanded(contest.contest_id)"
-                class="self-start md:self-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5 transition-colors"
+                :class="[
+                  'self-start md:self-center px-3.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors shrink-0',
+                  isContestExpanded(contest.contest_id)
+                    ? 'bg-[#14151a] text-white border-[#14151a]'
+                    : 'bg-white text-[#4c505c] border-[#e4e3dc] hover:border-[#cfcec4] hover:text-[#14151a]'
+                ]"
               >
-                <span>{{ isContestExpanded(contest.contest_id) ? '收起完整榜单' : '展开完整榜单' }}</span>
+                <span>{{ isContestExpanded(contest.contest_id) ? '收起榜单' : '展开榜单' }}</span>
                 <svg
-                  class="w-4 h-4 transition-transform duration-200"
+                  class="w-3.5 h-3.5 transition-transform duration-200"
                   :class="{ 'rotate-180': isContestExpanded(contest.contest_id) }"
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
                 >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
                 </svg>
               </button>
             </div>
 
-            <!-- Expanded Standings Table -->
-            <div v-if="isContestExpanded(contest.contest_id)" class="bg-slate-50/50 p-4 sm:p-5 border-t border-slate-100">
-              <div v-if="isContestLoading(contest.contest_id)" class="py-8 text-center text-sm text-slate-500 flex items-center justify-center gap-2">
-                <svg class="animate-spin h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            <!-- Expanded Standings Drawer -->
+            <div v-if="isContestExpanded(contest.contest_id)" class="bg-[#fafaf7] px-4 py-4 sm:p-5 border-t border-[#e4e3dc]">
+              <div v-if="isContestLoading(contest.contest_id)" class="py-10 text-center text-xs sm:text-sm text-[#808594] flex items-center justify-center gap-2.5">
+                <svg class="animate-spin h-4 w-4 text-[#14151a]" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
-                <span>正在加载赛事完整榜单…</span>
+                <span>正在按需加载完整赛事榜单…</span>
               </div>
-              <div v-else-if="getContestError(contest.contest_id)" class="py-8 text-center text-sm text-red-500">
+
+              <div v-else-if="getContestError(contest.contest_id)" class="py-8 text-center text-xs sm:text-sm text-red-600">
                 <span>{{ getContestError(contest.contest_id) }}</span>
-                <button @click="loadContestStandings(contest.contest_id)" class="ml-2 text-indigo-600 underline">重试</button>
+                <button
+                  type="button"
+                  @click="loadContestStandings(contest.contest_id)"
+                  class="ml-2 font-semibold text-[#1b6ed6] underline"
+                >
+                  重试
+                </button>
               </div>
-              <div v-else class="bg-white rounded-lg border border-slate-200 overflow-x-auto shadow-xs">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                      <th class="py-2.5 px-3 text-center w-14">名次</th>
-                      <th class="py-2.5 px-3">队伍名称</th>
-                      <th class="py-2.5 px-3 text-center">题数 / 罚时</th>
-                      <th class="py-2.5 px-3">参赛队员</th>
-                      <th class="py-2.5 px-3 text-right">赛前战力</th>
-                      <th class="py-2.5 px-3 text-right">表现分</th>
-                      <th class="py-2.5 px-3 text-right">队伍变动</th>
-                      <th class="py-2.5 px-3 text-right">队员结算</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    <tr
-                      v-for="standing in (contest.standings || [])"
-                      :key="standing.team_name + standing.rank"
-                      class="hover:bg-slate-50/80 transition-colors"
+
+              <div v-else class="space-y-3">
+                <!-- In-Contest Toolbar: School-Only Switch + Team Search -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <div class="segmented-track inline-flex items-center bg-[#eeede7]">
+                      <button
+                        type="button"
+                        @click="getContestUI(contest.contest_id).schoolOnly = false"
+                        :class="[
+                          'px-3 py-1 text-xs font-semibold segmented-btn',
+                          !getContestUI(contest.contest_id).schoolOnly ? 'segmented-btn-active' : ''
+                        ]"
+                      >
+                        全部队伍 <span class="font-mono-num opacity-70 ml-0.5">{{ (contest.standings || []).length }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        @click="getContestUI(contest.contest_id).schoolOnly = true"
+                        :class="[
+                          'px-3 py-1 text-xs font-semibold segmented-btn',
+                          getContestUI(contest.contest_id).schoolOnly ? 'segmented-btn-active' : ''
+                        ]"
+                      >
+                        仅看本校 <span class="font-mono-num opacity-70 ml-0.5">{{ getContestSchoolStandingCount(contest) }}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="relative">
+                    <input
+                      :value="getContestUI(contest.contest_id).query"
+                      @input="setContestSearchQuery(contest.contest_id, $event.target.value)"
+                      type="text"
+                      placeholder="在本场榜单中搜索队名或队员…"
+                      class="w-full sm:w-60 pl-8 pr-7 py-1 bg-white border border-[#e4e3dc] text-[#14151a] text-xs rounded-lg focus:border-[#14151a] focus:outline-none placeholder-[#9497a3]"
+                    />
+                    <svg class="w-3.5 h-3.5 text-[#808594] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
+                    </svg>
+                    <button
+                      v-if="getContestUI(contest.contest_id).query"
+                      type="button"
+                      @click="setContestSearchQuery(contest.contest_id, '')"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 text-[#808594] hover:text-[#14151a] font-bold text-xs"
                     >
-                      <!-- Rank -->
-                      <td class="py-2.5 px-3 text-center font-bold font-mono">
-                        <span
-                          v-if="standing.rank === 1"
-                          class="inline-block px-1.5 py-0.5 rounded rank-badge-1 text-xs"
-                        >
-                          #1
-                        </span>
-                        <span
-                          v-else-if="standing.rank === 2"
-                          class="inline-block px-1.5 py-0.5 rounded rank-badge-2 text-xs"
-                        >
-                          #2
-                        </span>
-                        <span
-                          v-else-if="standing.rank === 3"
-                          class="inline-block px-1.5 py-0.5 rounded rank-badge-3 text-xs"
-                        >
-                          #3
-                        </span>
-                        <span v-else class="text-slate-500 text-xs">
-                          #{{ standing.rank }}
-                        </span>
-                      </td>
+                      ×
+                    </button>
+                  </div>
+                </div>
 
-                      <!-- Team Name & School/External Badge -->
-                      <td class="py-2.5 px-3">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="font-bold text-slate-900">{{ standing.team_name }}</span>
+                <!-- Standings Table -->
+                <div class="bg-white rounded-xl border border-[#e4e3dc] overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-[#fafaf7] border-b border-[#e4e3dc] text-[#808594] font-semibold uppercase tracking-wider text-[11px]">
+                        <th class="py-2.5 px-3 text-center w-14">名次</th>
+                        <th class="py-2.5 px-3">队伍</th>
+                        <th class="py-2.5 px-3 text-center whitespace-nowrap">题数 / 罚时</th>
+                        <th class="py-2.5 px-3">参赛队员</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">赛前战力</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">表现分</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">队伍变动</th>
+                        <th class="py-2.5 px-3 text-right whitespace-nowrap">队员结算</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#f1f0ec]">
+                      <tr
+                        v-for="(standing, sIdx) in getContestVisibleStandings(contest)"
+                        :key="standing.team_name + '-' + standing.rank + '-' + sIdx"
+                        :class="[
+                          'transition-colors',
+                          standing.is_school ? 'school-standing-row' : 'hover:bg-[#fafaf7]'
+                        ]"
+                      >
+                        <!-- Rank -->
+                        <td class="py-2.5 px-3 text-center font-mono-num font-bold">
                           <span
-                            v-if="standing.is_star"
-                            class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"
+                            v-if="standing.rank === 1"
+                            class="inline-block px-1.5 py-0.5 rounded rank-badge-1 text-[11px]"
                           >
-                            ★ 打星队
+                            #1
                           </span>
                           <span
-                            v-if="standing.is_school"
-                            class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            v-else-if="standing.rank === 2"
+                            class="inline-block px-1.5 py-0.5 rounded rank-badge-2 text-[11px]"
                           >
-                            校内队伍
+                            #2
                           </span>
                           <span
-                            v-else
-                            class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+                            v-else-if="standing.rank === 3"
+                            class="inline-block px-1.5 py-0.5 rounded rank-badge-3 text-[11px]"
                           >
-                            外部锚点
+                            #3
                           </span>
-                        </div>
-                      </td>
+                          <span v-else class="text-[#808594]">
+                            #{{ formatRank(standing.rank) }}
+                          </span>
+                        </td>
 
-                      <!-- Solved / Penalty -->
-                      <td class="py-2.5 px-3 text-center font-mono text-xs">
-                        <span class="font-bold text-slate-800">{{ standing.solved }} 题</span>
-                        <span class="text-slate-400"> / {{ standing.penalty }} 分</span>
-                      </td>
-
-                      <!-- Members (Clickable, styled with tier color) -->
-                      <td class="py-2.5 px-3">
-                        <div v-if="standing.members && standing.members.length > 0" class="flex flex-wrap items-center gap-1.5">
-                          <button
-                            v-for="mId in standing.members"
-                            :key="mId"
-                            @click="openUserModal(mId)"
-                            class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors"
-                            :style="{ color: (usersMap.get(String(mId))?.color || '#4B5563') }"
-                          >
-                            {{ usersMap.get(String(mId))?.name || mId }}
-                          </button>
-                        </div>
-                        <span v-else class="text-slate-400 text-xs">-</span>
-                      </td>
-
-                      <!-- Team Rating -->
-                      <td class="py-2.5 px-3 text-right font-mono text-xs text-slate-600">
-                        {{ standing.team_rating ? standing.team_rating.toFixed(1) : '-' }}
-                      </td>
-
-                      <!-- Perf Rating -->
-                      <td class="py-2.5 px-3 text-right font-mono text-xs font-semibold text-indigo-600">
-                        {{ standing.perf_rating ? standing.perf_rating.toFixed(1) : '-' }}
-                      </td>
-
-                      <!-- Team Delta -->
-                      <td class="py-2.5 px-3 text-right font-mono text-xs font-bold">
-                        <span
-                          v-if="standing.delta > 0"
-                          class="text-emerald-600"
-                        >
-                          +{{ standing.delta.toFixed(1) }}
-                        </span>
-                        <span
-                          v-else-if="standing.delta < 0"
-                          class="text-red-600"
-                        >
-                          {{ standing.delta.toFixed(1) }}
-                        </span>
-                        <span v-else class="text-slate-400">
-                          0.0
-                        </span>
-                      </td>
-
-                      <!-- Member Deltas -->
-                      <td class="py-2.5 px-3 text-right font-mono text-xs">
-                        <div v-if="standing.is_school && standing.members && standing.members.length > 0" class="flex flex-col items-end gap-0.5">
-                          <div
-                            v-for="mId in standing.members"
-                            :key="mId"
-                            class="flex items-center gap-1"
-                          >
-                            <span class="text-[11px] text-slate-400">{{ usersMap.get(String(mId))?.name || mId }}:</span>
+                        <!-- Team Name & Badges -->
+                        <td class="py-2.5 px-3">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-bold text-[#14151a]">{{ standing.team_name }}</span>
                             <span
-                              v-if="(usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta) > 0"
-                              class="text-emerald-600 font-bold"
+                              v-if="standing.is_star"
+                              class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"
                             >
-                              +{{ (usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta).toFixed(1) }}
+                              ★ 打星队
                             </span>
                             <span
-                              v-else-if="(usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta) < 0"
-                              class="text-red-600 font-bold"
+                              v-if="standing.is_school"
+                              class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-50 text-[#1b6ed6] border border-blue-200/80"
                             >
-                              {{ (usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta).toFixed(1) }}
+                              本校
                             </span>
-                            <span v-else class="text-slate-400 font-bold">
-                              0.0
+                            <span
+                              v-else
+                              class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-[#f6f6f3] text-[#808594] border border-[#e4e3dc]"
+                            >
+                              外部锚点
                             </span>
                           </div>
-                        </div>
-                        <span v-else class="text-slate-400 text-xs">不计校内分</span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                        </td>
+
+                        <!-- Solved / Penalty -->
+                        <td class="py-2.5 px-3 text-center font-mono-num whitespace-nowrap">
+                          <span class="font-bold text-[#14151a]">{{ standing.solved }}</span>
+                          <span class="text-[#808594]"> / {{ standing.penalty }}</span>
+                        </td>
+
+                        <!-- Members -->
+                        <td class="py-2.5 px-3">
+                          <div v-if="standing.members && standing.members.length > 0" class="flex flex-wrap items-center gap-1">
+                            <button
+                              v-for="mId in standing.members"
+                              :key="mId"
+                              type="button"
+                              @click="openUserModal(mId)"
+                              class="px-2 py-0.5 rounded-md text-xs font-semibold bg-white hover:bg-[#f1f0ec] border border-[#e4e3dc] transition-colors"
+                              :style="{ color: (usersMap.get(String(mId))?.color || '#4c505c') }"
+                            >
+                              {{ usersMap.get(String(mId))?.name || mId }}
+                            </button>
+                          </div>
+                          <span v-else class="text-[#b4b6be] font-mono-num">—</span>
+                        </td>
+
+                        <!-- Pre-Contest Team Rating -->
+                        <td class="py-2.5 px-3 text-right font-mono-num text-[#4c505c]">
+                          {{ standing.team_rating ? standing.team_rating.toFixed(1) : '—' }}
+                        </td>
+
+                        <!-- Perf Rating -->
+                        <td class="py-2.5 px-3 text-right font-mono-num font-semibold text-[#1b6ed6]">
+                          {{ standing.perf_rating ? standing.perf_rating.toFixed(1) : '—' }}
+                        </td>
+
+                        <!-- Team Delta -->
+                        <td class="py-2.5 px-3 text-right font-mono-num font-bold">
+                          <span v-if="standing.delta > 0" class="text-emerald-700">+{{ standing.delta.toFixed(1) }}</span>
+                          <span v-else-if="standing.delta < 0" class="text-red-600">{{ standing.delta.toFixed(1) }}</span>
+                          <span v-else class="text-[#a1a1aa]">0.0</span>
+                        </td>
+
+                        <!-- Member Deltas -->
+                        <td class="py-2.5 px-3 text-right font-mono-num">
+                          <div v-if="standing.is_school && standing.members && standing.members.length > 0" class="flex flex-col items-end gap-0.5">
+                            <div
+                              v-for="mId in standing.members"
+                              :key="mId"
+                              class="flex items-center gap-1.5"
+                            >
+                              <span class="font-sans text-[11px] text-[#808594]">{{ usersMap.get(String(mId))?.name || mId }}</span>
+                              <span
+                                v-if="(usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta) > 0"
+                                class="text-emerald-700 font-bold"
+                              >
+                                +{{ (usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta).toFixed(1) }}
+                              </span>
+                              <span
+                                v-else-if="(usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta) < 0"
+                                class="text-red-600 font-bold"
+                              >
+                                {{ (usersMap.get(String(mId))?.history?.find(h => h.contest_id === contest.contest_id)?.delta ?? standing.delta).toFixed(1) }}
+                              </span>
+                              <span v-else class="text-[#a1a1aa] font-bold">0.0</span>
+                            </div>
+                          </div>
+                          <span v-else class="text-[#b4b6be] text-[11px] font-sans">不计校内分</span>
+                        </td>
+                      </tr>
+
+                      <tr v-if="getContestVisibleStandings(contest).length === 0">
+                        <td colspan="8" class="py-10 text-center text-xs text-[#808594]">
+                          当前筛选条件下没有匹配的队伍
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Progressive Pagination Footer for Large Contests -->
+                <div
+                  v-if="!getContestUI(contest.contest_id).schoolOnly && !getContestUI(contest.contest_id).query && getContestFilteredStandings(contest).length > getContestVisibleStandings(contest).length"
+                  class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 text-xs text-[#808594]"
+                >
+                  <span class="font-mono-num">
+                    已显示前 {{ getContestVisibleStandings(contest).length }} / {{ getContestFilteredStandings(contest).length }} 支队伍
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      @click="expandMoreStandings(contest.contest_id, 150)"
+                      class="px-3 py-1 rounded-lg bg-white border border-[#e4e3dc] text-[#14151a] font-semibold hover:border-[#cfcec4] transition-colors"
+                    >
+                      加载更多 (+150)
+                    </button>
+                    <button
+                      type="button"
+                      @click="showAllStandings(contest.contest_id, getContestFilteredStandings(contest).length)"
+                      class="px-3 py-1 rounded-lg bg-[#f1f0ec] text-[#4c505c] font-semibold hover:text-[#14151a] transition-colors"
+                    >
+                      展开全部
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -673,148 +1165,235 @@
       <!-- VIEW 3: RULES (积分规则说明) -->
       <!-- ================================================================= -->
       <section v-if="activeTab === 'rules'" class="space-y-6">
-        
-        <div class="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-8">
-          
-          <!-- Section 1: Data-as-Code -->
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-indigo-600 text-xl font-bold">#</span>
-              <h2 class="text-xl font-extrabold text-slate-900">系统架构理念：Data-as-Code</h2>
+
+        <!-- Editorial Spec Header -->
+        <div class="paper-card rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center gap-2 text-[11px] font-mono-num uppercase tracking-widest text-[#808594]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#cc353a]"></span>
+            <span>Specification &amp; Mathematical Model</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#14151a] tracking-tight mt-1.5">
+            USTS 融合 Rating 算法与规则手册
+          </h1>
+          <p class="text-xs sm:text-sm text-[#4c505c] mt-2 max-w-3xl leading-relaxed">
+            本系统采用 Data-as-Code 架构与 Multi-Player Elo 模型，将校内个人训练赛与校外三人团队区域赛纳入同一可追溯的积分尺度。
+          </p>
+
+          <!-- Quick Section Pills -->
+          <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-[#f1f0ec]">
+            <a href="#rule-arch" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#f6f6f3] text-[#4c505c] hover:text-[#14151a] border border-[#e4e3dc]">01. Data-as-Code 架构</a>
+            <a href="#rule-dual" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#f6f6f3] text-[#4c505c] hover:text-[#14151a] border border-[#e4e3dc]">02. 双轨制积分</a>
+            <a href="#rule-elo" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#f6f6f3] text-[#4c505c] hover:text-[#14151a] border border-[#e4e3dc]">03. Multi-Player Elo</a>
+            <a href="#rule-tiers" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#f6f6f3] text-[#4c505c] hover:text-[#14151a] border border-[#e4e3dc]">04. 七阶段位体系</a>
+            <a href="#rule-retire" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[#f6f6f3] text-[#4c505c] hover:text-[#14151a] border border-[#e4e3dc]">05. 退役与可见规则</a>
+          </div>
+        </div>
+
+        <!-- Rule Document Body -->
+        <div class="paper-card rounded-2xl p-6 sm:p-8 space-y-10">
+
+          <!-- 01. Data-as-Code -->
+          <div id="rule-arch" class="scroll-mt-24 space-y-3">
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-mono-num text-xs font-bold text-[#808594]">01</span>
+              <h2 class="text-lg sm:text-xl font-bold text-[#14151a]">系统架构理念：Data-as-Code</h2>
             </div>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              本系统专为苏州科技大学 ACM/XCPC 集训队设计，完全采用 <strong>Data-as-Code（纯静态无后端服务器）</strong> 架构。所有选手花名册（<code>data/users.csv</code>）和标准化赛事榜单（<code>data/contests/*.json</code>）均直接托管在 Git 版本控制仓库中。每当有新比赛录入并推送到主分支时，GitHub Actions 自动化流水线会依次执行严格的数据规范校验（<code>validate_data.py</code>）、完整的单元与回归测试（<code>pytest</code>）、NumPy 向量化加速的多人算分引擎（<code>recalculate.py</code>），并将聚合完成的纯静态看板自动化发布至 GitHub Pages。无需运维任何数据库和后端服务，数据完全透明、可追溯、零成本维护。
+            <p class="text-sm text-[#4c505c] leading-relaxed">
+              所有选手花名册（<code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">data/users.csv</code>）与标准化赛事榜单（<code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">data/contests/*.json</code>）均以纯文本托管于 Git 仓库。每次推送由 GitHub Actions 自动执行数据校验（<code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">validate_data.py</code>）、自动化测试（<code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">pytest</code>）及 NumPy 向量化全量重算（<code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">recalculate.py</code>），生成纯静态产物直接部署至 GitHub Pages，实现零后端运维与全流程可审计。
             </p>
           </div>
 
-          <hr class="border-slate-100">
+          <hr class="border-[#e4e3dc]">
 
-          <!-- Section 2: Dual-Track Rating System -->
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-indigo-600 text-xl font-bold">#</span>
-              <h2 class="text-xl font-extrabold text-slate-900">双轨制积分架构 (True Rating vs Display Rating)</h2>
+          <!-- 02. Dual-Track Rating System -->
+          <div id="rule-dual" class="scroll-mt-24 space-y-4">
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-mono-num text-xs font-bold text-[#808594]">02</span>
+              <h2 class="text-lg sm:text-xl font-bold text-[#14151a]">双轨制积分架构（True Rating vs Display Rating）</h2>
             </div>
-            <p class="text-slate-600 text-sm leading-relaxed mb-3">
-              为彻底解决新队员（尤其是大一萌新）初始参赛单场分值剧烈震荡、小号虚高的问题，系统引入参考 Codeforces 的<strong>双轨积分制度</strong>：
+            <p class="text-sm text-[#4c505c] leading-relaxed">
+              为避免新队员单场波动导致积分虚高，系统参考 Codeforces 机制区分底层真实战力分与前端展示分：
             </p>
-            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1.5 mb-4">
-              <li><strong>底层真实战力分 (True Rating)</strong>：所有数学计算和期望胜率预测完全基于无偏的真实战力分。无公开外部竞赛记录的新生初始基准分为 <strong>800</strong>；已有外部公开 XCPC-Elo 战绩者填入其实际分值。</li>
-              <li><strong>前端展示分 (Display Rating)</strong>：前端排行榜和所有徽章展示采用显示分，计算公式为 <code>Display = max(0, round(True + Offset))</code>。</li>
-            </ul>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+              <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                <div class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#808594]">True Rating</div>
+                <div class="font-bold text-[#14151a] mt-1">底层真实战力分</div>
+                <p class="text-xs text-[#4c505c] mt-1.5 leading-relaxed">
+                  所有胜率预测与数学结算均基于无偏真实分。无外部记录的新生默认以 <strong class="font-mono-num text-[#14151a]">800</strong> 起跑，已有外部 XCPC-Elo 记录者可直接使用登记基准分。
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                <div class="text-xs font-mono-num font-bold uppercase tracking-wider text-[#808594]">Display Rating</div>
+                <div class="font-bold text-[#14151a] mt-1">前端展示分</div>
+                <p class="text-xs text-[#4c505c] mt-1.5 leading-relaxed">
+                  排行榜排名与段位着色均以展示分为准：
+                  <code class="font-mono-num text-[11px] bg-white px-1.5 py-0.5 rounded border border-[#e4e3dc] text-[#14151a]">Display = max(0, round(True + Offset))</code>
+                </p>
+              </div>
+            </div>
 
-            <!-- Offset Table -->
-            <div class="overflow-x-auto">
-              <table class="w-full max-w-xl text-left border border-slate-200 text-xs sm:text-sm rounded-lg overflow-hidden">
-                <thead class="bg-slate-50 text-slate-700 font-semibold">
+            <!-- Offset Schedule Table -->
+            <div class="overflow-x-auto pt-1">
+              <table class="w-full max-w-2xl text-left border border-[#e4e3dc] text-xs sm:text-sm rounded-xl overflow-hidden">
+                <thead class="bg-[#fafaf7] text-[#4c505c] font-semibold text-xs">
                   <tr>
-                    <th class="py-2.5 px-4 border-b border-slate-200">累计计分场次 (Rated Count)</th>
-                    <th class="py-2.5 px-4 border-b border-slate-200">显示分偏移量 (Offset)</th>
-                    <th class="py-2.5 px-4 border-b border-slate-200">初始 800 战力对应显示分 (无波动参考)</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">累计计分场次</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">偏移量 (Offset)</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">800 初始分对应展示分</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tbody class="divide-y divide-[#f1f0ec] text-[#4c505c]">
                   <tr>
-                    <td class="py-2 px-4 font-mono">0 场 (未参赛)</td>
-                    <td class="py-2 px-4 font-mono font-bold text-red-600">-1000</td>
-                    <td class="py-2 px-4 font-mono">0 分 (新手保护)</td>
+                    <td class="py-2.5 px-4 font-mono-num">0 场（未参赛）</td>
+                    <td class="py-2.5 px-4 font-mono-num font-bold text-red-600">-1000</td>
+                    <td class="py-2.5 px-4 font-mono-num">0 分（新手保护）</td>
                   </tr>
                   <tr>
-                    <td class="py-2 px-4 font-mono">1 场</td>
-                    <td class="py-2 px-4 font-mono font-bold text-amber-600">-500</td>
-                    <td class="py-2 px-4 font-mono">300 分</td>
+                    <td class="py-2.5 px-4 font-mono-num">1 场</td>
+                    <td class="py-2.5 px-4 font-mono-num font-bold text-amber-700">-500</td>
+                    <td class="py-2.5 px-4 font-mono-num">300 分</td>
                   </tr>
                   <tr>
-                    <td class="py-2 px-4 font-mono">2 场</td>
-                    <td class="py-2 px-4 font-mono font-bold text-amber-600">-250</td>
-                    <td class="py-2 px-4 font-mono">550 分</td>
+                    <td class="py-2.5 px-4 font-mono-num">2 场</td>
+                    <td class="py-2.5 px-4 font-mono-num font-bold text-amber-700">-250</td>
+                    <td class="py-2.5 px-4 font-mono-num">550 分</td>
                   </tr>
                   <tr class="bg-emerald-50/50">
-                    <td class="py-2 px-4 font-mono font-bold text-emerald-800">≥ 3 场 (完全定级)</td>
-                    <td class="py-2 px-4 font-mono font-bold text-emerald-600">0</td>
-                    <td class="py-2 px-4 font-mono font-bold text-emerald-800">第三场结束直接展示真实积分</td>
+                    <td class="py-2.5 px-4 font-mono-num font-bold text-emerald-800">≥ 3 场（完全定级）</td>
+                    <td class="py-2.5 px-4 font-mono-num font-bold text-emerald-700">0</td>
+                    <td class="py-2.5 px-4 font-mono-num font-bold text-emerald-800">直接展示真实战力分</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <hr class="border-slate-100">
+          <hr class="border-[#e4e3dc]">
 
-          <!-- Section 3: Team Power & Multi-Player Elo -->
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-indigo-600 text-xl font-bold">#</span>
-              <h2 class="text-xl font-extrabold text-slate-900">赛前队伍战力合成与 Multi-Player Elo 结算</h2>
+          <!-- 03. Multi-Player Elo Mathematical Model -->
+          <div id="rule-elo" class="scroll-mt-24 space-y-5">
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-mono-num text-xs font-bold text-[#808594]">03</span>
+              <h2 class="text-lg sm:text-xl font-bold text-[#14151a]">队伍战力合成与 Multi-Player Elo 结算</h2>
             </div>
-            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
-              <div>
-                <h4 class="font-bold text-slate-900 mb-1">1. 队伍战力合成公式 ($R_{team}$)</h4>
-                <p>校内组队队伍由 $k$ 名成员组成时，采用与 <strong>XCPC-Elo 官方完全对齐的对数幂平均模型 (log-power-mean)</strong>，将已有参赛历史的队员实力通过胜率胜力值做对数平均：</p>
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 font-mono text-xs sm:text-sm my-2 text-slate-800">
-                  R_team = 400 · log10( (1 / k_rated) · Σ 10^(R_i / 400) )
+
+            <div class="space-y-5 text-sm text-[#4c505c] leading-relaxed">
+              <!-- 3.1 -->
+              <div class="space-y-2">
+                <h3 class="font-bold text-[#14151a]">
+                  3.1 队伍战力合成公式（<span class="math-inline">R<sub>team</sub></span>）
+                </h3>
+                <p>
+                  校内组队队伍由具备参赛历史的 <span class="math-inline">k</span> 名成员采用与 XCPC-Elo 对齐的<strong>对数幂平均（log-power-mean）</strong>合成赛前战力；若全队均为首次参赛，则以 800 分起算。外部队伍采用全国高校 Elo 基准并随赛事跨场次动态演化。
+                </p>
+                <div class="formula-block text-xs sm:text-sm">
+                  R<sub>team</sub> = 400 · log<sub>10</sub>( (1 / k) · Σ<sub>i=1..k</sub> 10<sup>R<sub>i</sub> / 400</sup> )
                 </div>
-                <p>该模型保证队伍战力平滑合理，未参赛新人不拉低种子预期，若全队均为新人则以萌新基准 800 分起跑。外部队伍直接使用其标注的 <code>external_elo</code>（缺省默认为 1500）作为基准锚点。</p>
               </div>
 
-              <div>
-                <h4 class="font-bold text-slate-900 mb-1">2. 期望胜率与二分表现分查找 ($R_{needed}$ 与 $R_{perf}$)</h4>
-                <p>任意两队 $A, B$ 之间，队伍 $B$ 战胜队伍 $A$ 的期望概率为：$P(B > A) = \frac{1}{1 + 10^{(R_A - R_B)/400}}$。队伍 $A$ 的赛前期望种子排名为 $\text{Seed}_A = 1 + \sum_{B \neq A} P(B > A)$。</p>
-                <p>比赛结束后，队伍 $A$ 获得实际排名 $\text{Rank}_A$。引擎在 $[-500.0, 3500.0]$ 区间内进行 <strong>50 次向量化二分查找</strong>：由实际排名 $\text{Rank}_A$ 反推出队伍实际发挥的队伍表现分 $R_{perf}$；由几何均值目标名次 $m_A = \sqrt{\text{Seed}_A \times \text{Rank}_A}$ 反推出目标所需战力 $R_{needed}$。</p>
-              </div>
-
-              <div>
-                <h4 class="font-bold text-slate-900 mb-1">3. 动态学习率与个人 Delta 结算</h4>
-                <p>完全对齐 XCPC-Elo 的 <strong>Codeforces 动态衰减学习率</strong>与<strong>个人分差结算机制</strong>：</p>
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 font-mono text-xs sm:text-sm my-2 text-slate-800">
-                  lr_i = 0.6 + 0.3 · e^(-contests_i),  ΔR_i = W_contest · (R_needed - R_{i, old}) · lr_i
+              <!-- 3.2 -->
+              <div class="space-y-2">
+                <h3 class="font-bold text-[#14151a]">
+                  3.2 期望种子排名与二分表现分（<span class="math-inline">R<sub>needed</sub></span> 与 <span class="math-inline">R<sub>perf</sub></span>）
+                </h3>
+                <p>
+                  任意两支队伍 <span class="math-inline">A, B</span> 之间，队伍 <span class="math-inline">B</span> 战胜队伍 <span class="math-inline">A</span> 的期望概率与队伍 <span class="math-inline">A</span> 的期望种子排名分别为：
+                </p>
+                <div class="formula-block text-xs sm:text-sm space-y-1.5">
+                  <div>
+                    P(B &gt; A) =
+                    <span class="math-frac">
+                      <span>1</span>
+                      <span>1 + 10<sup>(R<sub>A</sub> − R<sub>B</sub>) / 400</sup></span>
+                    </span>
+                    &nbsp;&nbsp;,&nbsp;&nbsp;
+                    Seed<sub>A</sub> = 1 + Σ<sub>B ≠ A</sub> P(B &gt; A)
+                  </div>
+                  <div>
+                    m<sub>A</sub> = √( Seed<sub>A</sub> × Rank<sub>A</sub> )
+                  </div>
                 </div>
-                <p>新选手首场学习率高达 0.9，随场次平滑衰减至 0.6；队员变动直接锚定自身历史积分与队伍目标分之差，使低分队员能快速跟上队伍梯队，高分队员自动达到均衡平台。</p>
+                <p>
+                  引擎在区间 <code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">[-500.0, 3500.0]</code> 内执行 50 次向量化二分查找：由实际名次 <span class="math-inline">Rank<sub>A</sub></span> 反推展示用表现分 <span class="math-inline">R<sub>perf</sub></span>，由几何均值目标名次 <span class="math-inline">m<sub>A</sub></span> 反推结算所需战力 <span class="math-inline">R<sub>needed</sub></span>。
+                </p>
               </div>
 
-              <div>
-                <h4 class="font-bold text-slate-900 mb-1">4. 校内外赛事权重与校内赛零和校准</h4>
-                <ul class="list-disc list-inside space-y-1">
-                  <li><strong>校外赛 (EXTERNAL_XCPC, 权重 1.00)</strong>：以全国高校顶尖队伍为锚点，校内队伍的积分变动直接吸收外部战力，不进行零和修正。</li>
-                  <li><strong>校内赛 (INTERNAL_SCHOOL, 权重 0.80)</strong>：集训队员和已登记的队外新生共同计分。为防止校内赛事内部产生系统性通胀或通缩，引擎计算所有参赛本校选手的均值漂移 $\mu = \frac{1}{M}\sum_{i=1}^M \Delta R_i$，并在结算时从每位选手扣除该均值：$\Delta R_i \leftarrow \Delta R_i - \mu$，确保 $\sum \Delta R_i = 0$ 恒成立。</li>
-                </ul>
+              <!-- 3.3 -->
+              <div class="space-y-2">
+                <h3 class="font-bold text-[#14151a]">3.3 动态学习率与个人变动分</h3>
+                <p>
+                  队员 <span class="math-inline">i</span> 依据自身赛前真实分 <span class="math-inline">R<sub>i</sub></span> 与此前计分场次 <span class="math-inline">n<sub>i</sub></span> 计算变动分，首场学习率为 0.90 并随场次指数衰减至 0.60：
+                </p>
+                <div class="formula-block text-xs sm:text-sm">
+                  ΔR<sub>i</sub> = W<sub>contest</sub> · (R<sub>needed</sub> − R<sub>i</sub>) · (0.6 + 0.3 · e<sup>−n<sub>i</sub></sup>)
+                </div>
+              </div>
+
+              <!-- 3.4 -->
+              <div class="space-y-2">
+                <h3 class="font-bold text-[#14151a]">3.4 赛事权重与校内赛零和校准</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+                  <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-[#14151a] text-xs sm:text-sm">校外正式赛 (EXTERNAL_XCPC)</span>
+                      <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">W = 1.00</span>
+                    </div>
+                    <p class="text-xs text-[#4c505c] mt-2 leading-relaxed">
+                      以外部高校队伍作为真实实力锚点，本校队伍的总分池可随高水平外战表现净增或净减，不执行零和校准。
+                    </p>
+                  </div>
+                  <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-[#14151a] text-xs sm:text-sm">校内选拔赛 (INTERNAL_SCHOOL)</span>
+                      <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200">W = 0.80</span>
+                    </div>
+                    <p class="text-xs text-[#4c505c] mt-2 leading-relaxed">
+                      计算所有 <span class="math-inline">M</span> 名参赛校内选手的均值漂移
+                      <span class="math-inline">μ = (1/M) Σ ΔR<sub>i</sub></span>，
+                      并在结算时统一扣除 <span class="math-inline">ΔR<sub>i</sub> ← ΔR<sub>i</sub> − μ</span>，保证 <span class="math-inline">Σ ΔR<sub>i</sub> = 0</span>，杜绝内部通胀。
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <hr class="border-slate-100">
+          <hr class="border-[#e4e3dc]">
 
-          <!-- Section 4: 7-Tier Codeforces System Table -->
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-indigo-600 text-xl font-bold">#</span>
-              <h2 class="text-xl font-extrabold text-slate-900">7 级 Codeforces 风格段位视觉体系</h2>
+          <!-- 04. 7-Tier Codeforces Spectrum -->
+          <div id="rule-tiers" class="scroll-mt-24 space-y-4">
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-mono-num text-xs font-bold text-[#808594]">04</span>
+              <h2 class="text-lg sm:text-xl font-bold text-[#14151a]">Codeforces 风格七阶段位视觉体系</h2>
             </div>
-            <p class="text-slate-600 text-sm leading-relaxed mb-4">
-              系统采用 800 分以上绿名启航、每 200 分一个段位的纯粹竞技色彩阶梯。选手姓名和当前段位徽章均严格按照其 <strong>Display Rating</strong> 进行着色渲染：
+            <p class="text-sm text-[#4c505c] leading-relaxed">
+              从 800 分绿名启航，每 200 分进阶一个段位。选手姓名、段位徽章与个人成长曲线背景色带均严格遵循下述标准色系：
             </p>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-left border border-slate-200 text-xs sm:text-sm rounded-lg overflow-hidden">
-                <thead class="bg-slate-50 text-slate-700 font-semibold">
+              <table class="w-full text-left border border-[#e4e3dc] text-xs sm:text-sm rounded-xl overflow-hidden">
+                <thead class="bg-[#fafaf7] text-[#4c505c] font-semibold text-xs">
                   <tr>
-                    <th class="py-2.5 px-4 border-b border-slate-200">段位等级</th>
-                    <th class="py-2.5 px-4 border-b border-slate-200">英文名称</th>
-                    <th class="py-2.5 px-4 border-b border-slate-200">显示分区间 (Display Rating)</th>
-                    <th class="py-2.5 px-4 border-b border-slate-200">标准色标</th>
-                    <th class="py-2.5 px-4 border-b border-slate-200">徽章预览</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">等级</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">英文标识 / 中文称号</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">展示分区间</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">标准色值</th>
+                    <th class="py-2.5 px-4 border-b border-[#e4e3dc]">徽章预览</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-600">
-                  <tr v-for="(tier, idx) in TIERS" :key="tier.name" class="hover:bg-slate-50/60">
-                    <td class="py-2.5 px-4 font-mono font-bold text-slate-400">Tier {{ idx + 1 }}</td>
-                    <td class="py-2.5 px-4 font-bold" :style="{ color: tier.color }">{{ tier.name }}</td>
-                    <td class="py-2.5 px-4 font-mono">
-                      {{ tier.min }} ~ {{ tier.max === 99999 ? '∞' : tier.max }}
+                <tbody class="divide-y divide-[#f1f0ec] text-[#4c505c]">
+                  <tr v-for="(tier, idx) in TIERS" :key="tier.name" class="hover:bg-[#fafaf7]">
+                    <td class="py-2.5 px-4 font-mono-num text-xs font-semibold text-[#808594]">0{{ idx + 1 }}</td>
+                    <td class="py-2.5 px-4">
+                      <span class="font-bold" :style="{ color: tier.color }">{{ tier.name }}</span>
+                      <span class="text-xs text-[#808594] ml-2">{{ tier.zh }}</span>
                     </td>
-                    <td class="py-2.5 px-4 font-mono text-xs">
+                    <td class="py-2.5 px-4 font-mono-num text-xs">
+                      {{ tier.min }} — {{ tier.max === 99999 ? '∞' : tier.max }}
+                    </td>
+                    <td class="py-2.5 px-4 font-mono-num text-xs">
                       <span class="inline-flex items-center gap-1.5">
-                        <span class="w-3.5 h-3.5 rounded-full border border-slate-300" :style="{ backgroundColor: tier.color }"></span>
+                        <span class="w-3 h-3 rounded-sm border border-black/10" :style="{ backgroundColor: tier.color }"></span>
                         <span>{{ tier.color }}</span>
                       </span>
                     </td>
@@ -830,26 +1409,31 @@
             </div>
           </div>
 
-          <hr class="border-slate-100">
+          <hr class="border-[#e4e3dc]">
 
-          <!-- Section 5: Retirement Policy -->
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-indigo-600 text-xl font-bold">#</span>
-              <h2 class="text-xl font-extrabold text-slate-900">退役判定机制</h2>
+          <!-- 05. Retirement Policy -->
+          <div id="rule-retire" class="scroll-mt-24 space-y-3">
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-mono-num text-xs font-bold text-[#808594]">05</span>
+              <h2 class="text-lg sm:text-xl font-bold text-[#14151a]">自动退役与可见性判定机制</h2>
             </div>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              为保证排行榜的真实活跃度和梯队选拔参考价值，系统内置自动退役判定规则，满足以下任一条件即判定为退役（<code>is_retired = true</code>）：
+            <p class="text-sm text-[#4c505c] leading-relaxed">
+              满足以下任一条件的集训队员自动判定为退役（<code class="font-mono-num text-xs px-1.5 py-0.5 rounded bg-[#f6f6f3] border border-[#e4e3dc] text-[#14151a]">is_retired = true</code>）：
             </p>
-            <ul class="list-disc list-inside space-y-1 text-slate-600 text-sm mt-2 leading-relaxed">
-              <li><strong>毕业退役</strong>：2022 级及更早入学（已毕业）的队员自动判定为退役；</li>
-              <li><strong>超期退役</strong>：选手最近一场有效参赛记录距今超过 <strong>2 年（730 天）</strong>，或入学满 2 年且没有计分记录。</li>
-              <li><strong>主动退役</strong>：选手花名册档案标为非活跃（<code>is_active = false</code>）。</li>
-            </ul>
-            <p class="text-slate-500 text-xs mt-2">
-              总排行榜的「现役选手」包括现役集训队员和已登记的活跃队外新生。
-              队外选手满 365 天未参加计分赛、毕业或被标为非活跃后，从总排行榜隐藏。
-            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[#4c505c] pt-1">
+              <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                <div class="font-bold text-[#14151a] mb-1">毕业退役</div>
+                <p class="leading-relaxed">2022 级及更早入学（已毕业）的队员自动转为退役状态，历史战绩永久保留。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                <div class="font-bold text-[#14151a] mb-1">超期未参赛</div>
+                <p class="leading-relaxed">最近一场有效计分赛距今超过 2 年（730 天），或入学满 2 年且计分场次为 0。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#fafaf7] border border-[#e4e3dc]">
+                <div class="font-bold text-[#14151a] mb-1">档案标记 / 队外新生</div>
+                <p class="leading-relaxed">花名册标为非活跃即退役；队外新生满 365 天未参赛、毕业或非活跃后从总榜隐藏，单场记录保留。</p>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -858,222 +1442,242 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- USER DETAIL MODAL (个人历史详情弹窗) -->
+    <!-- USER DETAIL MODAL (选手档案弹窗) -->
     <!-- =================================================================== -->
     <div
       v-if="showModal && selectedUser"
       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
       @click.self="closeUserModal"
     >
-      <!-- Modal Backdrop with blur -->
-      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" @click="closeUserModal"></div>
+      <!-- Backdrop -->
+      <div
+        class="fixed inset-0 bg-[#14151a]/55 backdrop-blur-xs modal-backdrop-anim"
+        @click="closeUserModal"
+      ></div>
 
-      <!-- Modal Card -->
-      <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-4xl max-h-[92vh] flex flex-col z-10 overflow-hidden my-auto">
-        
-        <!-- Modal Top Bar -->
-        <div class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
-          <div class="flex items-center gap-3 sm:gap-4">
-            <!-- Tier Colored Avatar Circle -->
+      <!-- Modal Sheet -->
+      <div class="relative bg-white rounded-2xl shadow-2xl border border-[#e4e3dc] w-full max-w-4xl max-h-[92vh] flex flex-col z-10 overflow-hidden my-auto modal-panel-anim">
+
+        <!-- Top Tier Chromatic Stripe -->
+        <div class="h-1 w-full shrink-0" :style="{ backgroundColor: selectedUser.color }"></div>
+
+        <!-- Modal Header -->
+        <div class="px-5 py-4 sm:px-6 sm:py-5 border-b border-[#e4e3dc] flex items-start justify-between gap-4 bg-[#fafaf7]">
+          <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <!-- Monogram Avatar -->
             <div
-              class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-md shrink-0"
+              class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-white text-xl sm:text-2xl font-black shrink-0 shadow-xs"
               :style="{ backgroundColor: selectedUser.color }"
             >
               {{ selectedUser.name.slice(0, 1) }}
             </div>
-            <div>
+
+            <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-xl sm:text-2xl font-black tracking-tight" :style="{ color: selectedUser.color }">
+                <h3
+                  class="text-xl sm:text-2xl font-black tracking-tight leading-none"
+                  :style="{ color: selectedUser.color }"
+                >
                   {{ selectedUser.name }}
                 </h3>
-                <!-- Tier Badge -->
                 <span class="tier-badge" :class="getTier(selectedUser.display_rating).badgeClass">
                   <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: selectedUser.color }"></span>
                   <span>{{ getTier(selectedUser.display_rating).name }}</span>
                 </span>
               </div>
-              <div class="flex items-center gap-3 text-xs text-slate-500 mt-1">
-                <span>专业班级: <strong class="font-medium text-slate-700">{{ selectedUser.class_name || selectedUser.major || '-' }}</strong></span>
-                <span v-if="selectedUser.pinyin" class="text-slate-400">({{ selectedUser.pinyin }})</span>
-                <span>•</span>
-                <span>年级: <strong class="text-slate-700">{{ selectedUser.grade }}级</strong></span>
-                <span>•</span>
-                <span v-if="selectedUser.is_team_member === false" class="whitespace-nowrap font-semibold text-indigo-700">队外新生</span>
-                <span v-else-if="selectedUser.is_active && !selectedUser.is_retired" class="text-emerald-600 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 现役
+
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#808594] mt-1.5">
+                <span class="text-[#4c505c] font-medium">{{ selectedUser.class_name || selectedUser.major || '未登记班级' }}</span>
+                <span v-if="selectedUser.pinyin" class="font-mono-num text-[11px]">({{ selectedUser.pinyin }})</span>
+                <span class="text-[#d4d3ca]">·</span>
+                <span class="font-mono-num text-[#4c505c]">{{ selectedUser.grade }}级</span>
+                <span class="text-[#d4d3ca]">·</span>
+                <span v-if="selectedUser.is_team_member === false" class="font-semibold text-[#1b6ed6]">队外新生</span>
+                <span v-else-if="selectedUser.is_active && !selectedUser.is_retired" class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                  <span class="active-indicator"></span>现役
                 </span>
-                <span v-else class="text-slate-400 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> 退役
+                <span v-else class="inline-flex items-center gap-1.5 text-[#808594] font-semibold">
+                  <span class="retired-indicator"></span>退役
                 </span>
               </div>
             </div>
           </div>
 
           <!-- Close Button -->
-          <button
-            @click="closeUserModal"
-            class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="kbd-hint hidden sm:inline-block">ESC</span>
+            <button
+              type="button"
+              @click="closeUserModal"
+              aria-label="关闭弹窗"
+              class="text-[#808594] hover:text-[#14151a] p-1.5 rounded-lg hover:bg-[#eeede7] transition-colors"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <!-- Modal Scrollable Content -->
+        <!-- Scrollable Modal Body -->
         <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-          
-          <!-- 4 Stat Pill Cards -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <!-- Stat 1: Display Rating -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-              <span class="text-xs text-slate-500 font-semibold block">当前显示分</span>
-              <span class="text-2xl font-black font-mono mt-0.5 block" :style="{ color: selectedUser.color }">
+
+          <!-- 4 Monolithic Stat Cells -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 border border-[#e4e3dc] rounded-xl overflow-hidden divide-x divide-y sm:divide-y-0 divide-[#e4e3dc] bg-[#fafaf7]">
+            <div class="p-3.5 sm:p-4 bg-white">
+              <span class="text-[11px] font-semibold text-[#808594] block">当前显示分</span>
+              <span
+                class="font-mono-num text-2xl font-extrabold mt-1 block tracking-tight"
+                :style="{ color: selectedUser.color }"
+              >
                 {{ selectedUser.display_rating }}
               </span>
             </div>
 
-            <!-- Stat 2: Max Display Rating -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-              <span class="text-xs text-slate-500 font-semibold block">历史最高分</span>
-              <span class="text-2xl font-black font-mono mt-0.5 block text-slate-800">
-                {{ selectedUser.max_display_rating }}
-              </span>
+            <div class="p-3.5 sm:p-4 bg-white">
+              <span class="text-[11px] font-semibold text-[#808594] block">历史最高分</span>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="font-mono-num text-2xl font-extrabold text-[#14151a] tracking-tight">
+                  {{ selectedUser.max_display_rating }}
+                </span>
+                <span class="text-[10px] font-semibold" :style="{ color: getTier(selectedUser.max_display_rating).color }">
+                  {{ getTier(selectedUser.max_display_rating).short }}
+                </span>
+              </div>
             </div>
 
-            <!-- Stat 3: True Rating with tooltip -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60 relative group">
+            <div class="p-3.5 sm:p-4 bg-white relative group">
               <div class="flex items-center gap-1">
-                <span class="text-xs text-slate-500 font-semibold">底层真实分</span>
-                <svg class="w-3.5 h-3.5 text-slate-400 cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                <span class="text-[11px] font-semibold text-[#808594]">底层真实分</span>
+                <svg class="w-3.5 h-3.5 text-[#a1a1aa] cursor-help" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                 </svg>
               </div>
-              <span class="text-2xl font-black font-mono mt-0.5 block text-slate-700">
-                {{ selectedUser.true_rating ? selectedUser.true_rating.toFixed(1) : '-' }}
+              <span class="font-mono-num text-2xl font-extrabold mt-1 block text-[#4c505c] tracking-tight">
+                {{ selectedUser.true_rating ? selectedUser.true_rating.toFixed(1) : '—' }}
               </span>
-              <!-- Tooltip Popup -->
-              <div class="absolute bottom-full left-0 mb-2 w-64 bg-slate-800 text-white text-xs rounded-lg p-2.5 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-20">
-                底层无偏 Elo 战力，前 3 场通过平滑偏移量 [-1000, -500, -250, 0] 平滑过渡至显示分，第三场结束直接展示真实积分。
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-60 bg-[#14151a] text-white text-[11px] leading-relaxed rounded-lg p-2.5 shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-20">
+                底层无偏 Elo 战力。前 3 场依次施加 [-1000, -500, -250, 0] 平滑偏移，满 3 场直接展示真实分。
               </div>
             </div>
 
-            <!-- Stat 4: Rated Contests & Best Perf -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-              <span class="text-xs text-slate-500 font-semibold block">计分场次 / 峰值表现</span>
-              <div class="flex items-baseline gap-1 mt-0.5">
-                <span class="text-2xl font-black font-mono text-slate-800">{{ selectedUser.rated_count }}</span>
-                <span class="text-xs text-slate-500 font-mono">场 (Perf: {{ getBestPerf(selectedUser) }})</span>
+            <div class="p-3.5 sm:p-4 bg-white">
+              <span class="text-[11px] font-semibold text-[#808594] block">计分场次 / 峰值 Perf</span>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="font-mono-num text-2xl font-extrabold text-[#14151a] tracking-tight">{{ selectedUser.rated_count }}</span>
+                <span class="font-mono-num text-xs text-[#808594]">场 · <strong class="text-[#1b6ed6]">{{ getBestPerf(selectedUser) }}</strong></span>
               </div>
             </div>
           </div>
 
-          <!-- Interactive ECharts Canvas Area -->
-          <div class="bg-white rounded-xl border border-slate-200 p-4">
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
-                </svg>
-                <span>积分成长趋势折线图 (ECharts)</span>
+          <!-- ECharts Trajectory Chart -->
+          <div class="rounded-xl border border-[#e4e3dc] bg-white p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h4 class="text-xs sm:text-sm font-bold text-[#14151a] flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#14151a]"></span>
+                <span>积分成长轨迹</span>
               </h4>
-              <span class="text-xs text-slate-400">背景带标注 7 级段位色彩区间</span>
+              <span class="text-[11px] text-[#808594]">背景色带对应 Codeforces 七阶段位区间</span>
             </div>
-            <!-- Canvas target -->
-            <div id="ratingChart" class="w-full h-80 sm:h-96"></div>
+            <div id="ratingChart" class="w-full h-72 sm:h-88"></div>
           </div>
 
-          <!-- Contest History Table (Reverse-Chronological) -->
-          <div class="space-y-3">
-            <h4 class="text-sm font-bold text-slate-900">历史计分比赛明细 (最新比赛排在最前)</h4>
-            <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <!-- Reverse-Chronological Contest History -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-[#14151a]">历史计分赛明细</h4>
+              <span class="text-[11px] text-[#808594]">点击赛事名称可跳转至该场榜单</span>
+            </div>
+
+            <div class="rounded-xl border border-[#e4e3dc] overflow-x-auto bg-white">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                    <th class="py-2.5 px-3">比赛日期</th>
+                  <tr class="bg-[#fafaf7] border-b border-[#e4e3dc] text-[#808594] font-semibold text-[11px] uppercase tracking-wider whitespace-nowrap">
+                    <th class="py-2.5 px-3">日期</th>
                     <th class="py-2.5 px-3">赛事名称</th>
-                    <th class="py-2.5 px-3">参赛队伍</th>
+                    <th class="py-2.5 px-3">队伍</th>
                     <th class="py-2.5 px-3 text-center">名次</th>
-                    <th class="py-2.5 px-3 text-center">题数/罚时</th>
-                    <th class="py-2.5 px-3 text-right" title="队伍单场综合表现分 (Team Performance Rating)">队伍表现分</th>
-                    <th class="py-2.5 px-3 text-right">积分变动</th>
-                    <th class="py-2.5 px-3 text-right">赛后显示分</th>
+                    <th class="py-2.5 px-3 text-center">题 / 罚</th>
+                    <th class="py-2.5 px-3 text-right" title="队伍单场综合表现分">表现分</th>
+                    <th class="py-2.5 px-3 text-right">变动</th>
+                    <th class="py-2.5 px-3 text-right">赛后分</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-[#f1f0ec]">
                   <tr
                     v-for="h in [...(selectedUser.history || [])].reverse()"
                     :key="h.contest_id"
-                    class="hover:bg-slate-50/80 transition-colors"
+                    class="hover:bg-[#fafaf7] transition-colors"
                   >
-                    <!-- Date -->
-                    <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap font-mono">
+                    <td class="py-2.5 px-3 text-[#808594] whitespace-nowrap font-mono-num">
                       {{ formatDate(h.contest_date) }}
                     </td>
 
-                    <!-- Title & Type -->
                     <td class="py-2.5 px-3">
-                      <div class="font-semibold text-slate-800">{{ h.contest_title }}</div>
-                      <span
-                        v-if="h.contest_type === 'INTERNAL_SCHOOL'"
-                        class="text-[10px] text-purple-600 font-medium"
+                      <button
+                        type="button"
+                        @click="jumpToContest(h.contest_id)"
+                        class="text-left font-semibold text-[#14151a] hover:text-[#1b6ed6] hover:underline transition-colors leading-snug"
                       >
-                        校内选拔赛
-                      </span>
-                      <span v-else class="text-[10px] text-blue-600 font-medium">
-                        校外正式赛
-                      </span>
+                        {{ h.contest_title }}
+                      </button>
+                      <div class="mt-0.5">
+                        <span
+                          v-if="h.contest_type === 'INTERNAL_SCHOOL'"
+                          class="text-[10px] font-medium text-purple-700"
+                        >
+                          校内赛 · 0.80×
+                        </span>
+                        <span v-else class="text-[10px] font-medium text-amber-700">
+                          校外赛 · 1.00×
+                        </span>
+                      </div>
                     </td>
 
-                    <!-- Team Name -->
-                    <td class="py-2.5 px-3 font-medium text-slate-700">
+                    <td class="py-2.5 px-3 font-medium text-[#4c505c] max-w-[160px] truncate" :title="h.team_name">
                       {{ h.team_name }}
                     </td>
 
-                    <!-- Rank -->
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-800">
-                      #{{ h.rank }}
+                    <td class="py-2.5 px-3 text-center font-mono-num font-bold text-[#14151a]">
+                      #{{ formatRank(h.rank) }}
                     </td>
 
-                    <!-- Solved / Penalty -->
-                    <td class="py-2.5 px-3 text-center font-mono text-slate-500 whitespace-nowrap">
-                      {{ getUserContestStats(selectedUser.participant_id, h.contest_id).solved }} 题 /
-                      {{ getUserContestStats(selectedUser.participant_id, h.contest_id).penalty }} 分
+                    <td class="py-2.5 px-3 text-center font-mono-num text-[#4c505c] whitespace-nowrap">
+                      <strong class="text-[#14151a]">{{ getUserContestStats(selectedUser.participant_id, h.contest_id).solved }}</strong>
+                      <span class="text-[#808594]"> / {{ getUserContestStats(selectedUser.participant_id, h.contest_id).penalty }}</span>
                     </td>
 
-                    <!-- Perf Rating -->
-                    <td class="py-2.5 px-3 text-right font-mono font-semibold text-indigo-600">
-                      {{ h.perf_rating ? Number(h.perf_rating).toFixed(1) : '-' }}
+                    <td class="py-2.5 px-3 text-right font-mono-num font-semibold text-[#1b6ed6]">
+                      {{ h.perf_rating ? Number(h.perf_rating).toFixed(1) : '—' }}
                     </td>
 
-                    <!-- Delta Rating -->
-                    <td class="py-2.5 px-3 text-right font-mono font-bold">
+                    <td class="py-2.5 px-3 text-right font-mono-num font-bold whitespace-nowrap">
                       <span
                         v-if="h.delta > 0"
-                        class="text-emerald-600"
+                        class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700"
                       >
                         +{{ h.delta.toFixed(1) }}
                       </span>
                       <span
                         v-else-if="h.delta < 0"
-                        class="text-red-600"
+                        class="px-1.5 py-0.5 rounded bg-red-50 text-red-700"
                       >
                         {{ h.delta.toFixed(1) }}
                       </span>
-                      <span v-else class="text-slate-400">
-                        0.0
-                      </span>
+                      <span v-else class="text-[#a1a1aa]">0.0</span>
                     </td>
 
-                    <!-- Post-Contest Display Rating -->
-                    <td class="py-2.5 px-3 text-right font-mono font-black" :style="{ color: getTier(h.display_rating_after).color }">
+                    <td
+                      class="py-2.5 px-3 text-right font-mono-num font-black"
+                      :style="{ color: getTier(h.display_rating_after).color }"
+                    >
                       {{ h.display_rating_after }}
                     </td>
                   </tr>
 
                   <tr v-if="!selectedUser.history || selectedUser.history.length === 0">
-                    <td colspan="8" class="py-8 text-center text-slate-400">
-                      暂无比赛历史记录
+                    <td colspan="8" class="py-10 text-center text-[#808594]">
+                      暂无计分比赛记录
                     </td>
                   </tr>
                 </tbody>
@@ -1084,33 +1688,38 @@
         </div>
 
         <!-- Modal Footer -->
-        <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <div class="px-5 py-3.5 bg-[#fafaf7] border-t border-[#e4e3dc] flex items-center justify-between">
+          <span class="text-[11px] text-[#808594] font-mono-num">
+            ID #{{ selectedUser.participant_id }}
+          </span>
           <button
+            type="button"
             @click="closeUserModal"
-            class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition-colors"
+            class="px-4 py-1.5 bg-[#14151a] hover:bg-[#2a2c36] text-white text-xs font-semibold rounded-lg transition-colors"
           >
-            关闭详情
+            关闭档案
           </button>
         </div>
-
       </div>
     </div>
 
-    <!-- Global Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-        <div>
-          <span>© 2026 苏州科技大学 ACM/XCPC 集训队 (USTS Algorithm Training Team)</span>
+    <!-- =================================================================== -->
+    <!-- EDITORIAL COLOPHON FOOTER -->
+    <!-- =================================================================== -->
+    <footer class="border-t border-[#e4e3dc] bg-white/80 py-6 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#808594]">
+        <div class="flex items-center gap-2.5">
+          <img src="ustsacm.png" alt="" width="16" height="16" class="w-4 h-4 object-contain opacity-80">
+          <span>© 2026 苏州科技大学 ACM/XCPC 集训队 · USTS Algorithm Training Team</span>
         </div>
-        <div class="flex items-center gap-4">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Data-as-Code 驱动</span>
+        <div class="flex flex-wrap items-center justify-center gap-3 font-mono-num text-[11px]">
+          <span v-if="db.metadata && db.metadata.generated_at">
+            更新于 {{ formatDate(db.metadata.generated_at) }}
           </span>
-          <span>•</span>
-          <span>纯静态托管 (Zero Backend)</span>
-          <span>•</span>
-          <a href="https://github.com" target="_blank" class="hover:text-slate-700 underline">GitHub Pages</a>
+          <span v-if="db.metadata && db.metadata.generated_at" class="text-[#d4d3ca]">·</span>
+          <span>Data-as-Code</span>
+          <span class="text-[#d4d3ca]">·</span>
+          <span>Zero Backend Static</span>
         </div>
       </div>
     </footer>
@@ -1118,6 +1727,6 @@
   </div>
 
   <!-- Application Logic -->
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
